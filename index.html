@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Test</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .option-card {
+      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+    }
+    .option-card:hover:not(.is-selected) {
+      border-color: #a5b4fc;
+      background-color: #f8faff;
+    }
+    .option-card:active {
+      transform: scale(0.996);
+    }
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      border-radius: 0.75rem;
+      padding: 1rem 1.125rem;
+      overflow-x: auto;
+      margin-top: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .inline-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 0.12rem 0.4rem;
+      border-radius: 0.375rem;
+      border: 1px solid #e2e8f0;
+    }
+    .math-expr {
+      font-family: 'Inter', Georgia, serif;
+      font-style: normal;
+      letter-spacing: 0.01em;
+    }
+    .palette-btn {
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+    }
+    .palette-btn:hover {
+      transform: translateY(-1px);
+    }
+    @keyframes timerPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .timer-urgent {
+      animation: timerPulse 1.4s ease-in-out infinite;
+    }
+    .accordion-content {
+      transition: max-height 240ms ease, opacity 200ms ease;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation / Generic Modal -->
+  <div id="modal-root" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"></div>
+
+  <!-- Mobile Palette Drawer -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-[60] bg-slate-900/40 hidden lg:hidden" data-action="close-drawer"></div>
+  <aside id="mobile-drawer" class="fixed top-0 right-0 z-[70] h-full w-80 max-w-[88vw] bg-white shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col lg:hidden"></aside>
+
+  <!-- Main Application Shell -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // 1. MOCK TEST DATA (Add your own subjects and MCQ questions below)
+    // =========================================================================
+    // Example test object structure:
+    // {
+    //   id: 'unique-test-id',
+    //   title: 'Test Title',
+    //   category: 'Subject Name',
+    //   difficulty: 'Easy' | 'Medium' | 'Hard',
+    //   durationMinutes: 20,
+    //   marksCorrect: 4,
+    //   marksIncorrect: -1, // or 0 for no negative marking
+    //   description: 'Short description of the test.',
+    //   questions: [
+    //     {
+    //       id: 'q1',
+    //       topic: 'Topic Tag',
+    //       question: 'Your question text here?',
+    //       options: ['Option A', 'Option B', 'Option C', 'Option D'],
+    //       correctIndex: 0, // 0 = A, 1 = B, 2 = C, 3 = D
+    //       explanation: 'Step-by-step explanation.'
+    //     }
+    //   ]
+    // }
+    const MOCK_TESTS = [
+{
+      "id": "mgmt-22509-co1-lo1",
+      "title": "CO1 – LO1: Concept & Importance of Management",
+      "category": "Management",
+      "difficulty": "Easy",
+      "durationMinutes": 15,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — Summative assessment covering the concept, characteristics, and importance of management and administration.",
+      "questions": [
+            {
+                  "id": "mg1",
+                  "topic": "Recall/Remembering",
+                  "question": "Who said \"Management is the function of executive leadership anywhere\"?",
+                  "options": [
+                        "Ralph C. Devis",
+                        "Mary Parker Follet",
+                        "F.W. Taylor",
+                        "Joseph L. Massie"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Ralph C. Davis (spelled \"Devis\" in the assessment sheet) defined management as \"the function of executive leadership anywhere.\""
+            },
+            {
+                  "id": "mg2",
+                  "topic": "Understanding",
+                  "question": "Universal, goal oriented, multidimensional, continuous process are some characteristics of—",
+                  "options": [
+                        "Management.",
+                        "Organization",
+                        "Administration",
+                        "All above."
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Management is characterized as universal, goal-oriented, multidimensional, and a continuous process across all organizations."
+            },
+            {
+                  "id": "mg3",
+                  "topic": "Application",
+                  "question": "Optimum utilization of resources can be ensured by—",
+                  "options": [
+                        "Controlling.",
+                        "Inventory Control.",
+                        "Management",
+                        "Planning."
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Management coordinates people, materials, machines, and finances effectively to ensure optimum utilization of resources and minimize wastage."
+            },
+            {
+                  "id": "mg4",
+                  "topic": "Understanding",
+                  "question": "Motivating the people and building the team spirit to improve the life standard of worker is possible due to—",
+                  "options": [
+                        "Leadership",
+                        "Management",
+                        "Administration",
+                        "Organization"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Effective management motivates employees, fosters team spirit, and helps improve workers' productivity and standard of living."
+            },
+            {
+                  "id": "mg5",
+                  "topic": "Recall/Remembering",
+                  "question": "------------- is the art of getting work done through people.",
+                  "options": [
+                        "Controlling.",
+                        "Counselling",
+                        "Administration",
+                        "Management."
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Mary Parker Follett defined management as \"the art of getting things done through people.\""
+            },
+            {
+                  "id": "mg6",
+                  "topic": "Recall/Remembering",
+                  "question": "Management is a creative and ............... process.",
+                  "options": [
+                        "Systematic",
+                        "Continuous",
+                        "Long",
+                        "None of the above"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Management is a creative and continuous process that operates on an ongoing basis throughout the life of an organization."
+            },
+            {
+                  "id": "mg7",
+                  "topic": "Understanding",
+                  "question": "Management is —\n1. art of getting things done through people\n2. art of knowing what you want to do in best and cheaper way.\n3. necessary to run the factory in efficient way.\n4. is a inbuilt part of any organization.",
+                  "options": [
+                        "1&2",
+                        "1&3",
+                        "2&4",
+                        "2&3"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Statement 1 aligns with Mary Parker Follett's definition and statement 2 aligns with F.W. Taylor's definition of management."
+            },
+            {
+                  "id": "mg8",
+                  "topic": "Recall/Remembering",
+                  "question": "---------- concerned with decision making, policy making",
+                  "options": [
+                        "Management",
+                        "Administration",
+                        "Organisation",
+                        "General Manager"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Administration is the top-level determinative function concerned with policy formulation and major decision making."
+            },
+            {
+                  "id": "mg9",
+                  "topic": "Understanding",
+                  "question": "The difference between administration and management is that—",
+                  "options": [
+                        "Administration is largely determinative while management is essentially executive",
+                        "Management is largely determinative while administration is essentially executive",
+                        "Management is performed at higher level of management while administration is performed at lower level.",
+                        "Administration is a part of management."
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Administration sets broad policies and objectives (determinative), while management implements and executes those policies (executive)."
+            },
+            {
+                  "id": "mg10",
+                  "topic": "Application",
+                  "question": "A tool manufacturing firm wants to improve its performance from good to best. Suggest the steps they should follow—",
+                  "options": [
+                        "1. optimum utilisation of resources and reduce wastage 2. Building team spirit to achieve goal.",
+                        "1. Changing the management. 2. Employing expert and skilled employees.",
+                        "1. Adopting latest technology. 2. Using suitable manufacturing techniques.",
+                        "1. Increasing the wages of employees 2. Increases profit margin"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Improving performance from good to best relies on optimum resource utilization (reducing wastage) and building team spirit toward shared organizational goals."
+            }
+      ]
+},
+{
+      "id": "mgmt-22509-co1-lo2-p1",
+      "title": "CO1 – LO2 (Part 1): Principles & Levels of Management",
+      "category": "Management",
+      "difficulty": "Medium",
+      "durationMinutes": 15,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — Scientific management (F.W. Taylor) and Henri Fayol’s principles of management.",
+      "questions": [
+            {
+                  "id": "lo2p1-q1",
+                  "topic": "Recall/Remembering",
+                  "question": "Fedrick Winslow Taylor’s Mechanism of Scientific Management includes—",
+                  "options": [
+                        "Scientific task setting",
+                        "Standardization of tools and equipments",
+                        "Planning the task",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "F.W. Taylor’s mechanism of scientific management covers scientific task setting, standardization of tools and equipment, and scientific planning of tasks—so all of the above apply."
+            },
+            {
+                  "id": "lo2p1-q2",
+                  "topic": "Understanding",
+                  "question": "“Unity of Command” principle of effective direction means—",
+                  "options": [
+                        "There should be unity amongst subordinates",
+                        "A superior can supervise a limited number of subordinates",
+                        "There should be unity amongst superiors",
+                        "Subordinates should be responsible to one superior"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Unity of Command states that each subordinate should receive orders from and be accountable to only one superior."
+            },
+            {
+                  "id": "lo2p1-q3",
+                  "topic": "Recall/Remembering",
+                  "question": "The founder of Scientific management is—",
+                  "options": [
+                        "Henri Fayol",
+                        "F.W. Taylor",
+                        "Elton Mayo",
+                        "Peter Drucker"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Frederick Winslow (F.W.) Taylor is known as the Father/Founder of Scientific Management."
+            },
+            {
+                  "id": "lo2p1-q4",
+                  "topic": "Understanding",
+                  "question": "“No one on the organisation should have more than one boss” is a statement of—",
+                  "options": [
+                        "Principle of specialization",
+                        "Principle of authority",
+                        "Principle of unity of command",
+                        "Principle of span of control"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Having only one boss avoids conflicting instructions and confusion—this is the Principle of Unity of Command."
+            },
+            {
+                  "id": "lo2p1-q5",
+                  "topic": "Understanding",
+                  "question": "“Subordinate should take orders from only one superior for avoiding confusion, mistake and delay.” This feature is categorized as—",
+                  "options": [
+                        "Division of Work",
+                        "Espirit de corps",
+                        "Unity of Direction",
+                        "Unity of Command"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Taking orders from a single superior to avoid confusion, mistakes, and delays defines Unity of Command."
+            },
+            {
+                  "id": "lo2p1-q6",
+                  "topic": "Recall/Remembering",
+                  "question": "The founder of Modern Management was—",
+                  "options": [
+                        "Elton Mayo",
+                        "Peter Drucker",
+                        "Henri Fayol",
+                        "F.W. Taylor"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Henri Fayol is widely regarded as the founder of modern management theory (known for his 14 principles of management)."
+            },
+            {
+                  "id": "lo2p1-q7",
+                  "topic": "Understanding",
+                  "question": "Under mechanism of scientific management, scientific task setting includes—",
+                  "options": [
+                        "Time study",
+                        "Motion study",
+                        "Method study",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Scientific task setting uses time study, motion study, and method study together to determine a fair day’s work."
+            },
+            {
+                  "id": "lo2p1-q8",
+                  "topic": "Understanding",
+                  "question": "“Each management objective should have only one plan and efforts shall be taken to pursue a common goal.” This feature is categorized as—",
+                  "options": [
+                        "Division of Work",
+                        "Espirit de corps",
+                        "Unity of Direction",
+                        "Unity of Command"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Unity of Direction means one head and one plan for a group of activities sharing the same objective."
+            },
+            {
+                  "id": "lo2p1-q9",
+                  "topic": "Understanding",
+                  "question": "The factors coming under philosophy of scientific management are—",
+                  "options": [
+                        "Co-operation",
+                        "Standardization of tools and equipments",
+                        "Harmony",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Taylor’s scientific management emphasizes cooperation, harmony (not discord), and standardization of tools and equipment."
+            },
+            {
+                  "id": "lo2p1-q10",
+                  "topic": "Application",
+                  "question": "Authority, discipline, unity of command, and unity of direction are—",
+                  "options": [
+                        "Taylor’s four principles of management",
+                        "Principles of the human relations movement",
+                        "Elements of Weber’s ideal bureaucratic structure",
+                        "Four of Fayol’s fourteen principles of management"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Authority, discipline, unity of command, and unity of direction are four of Henri Fayol’s 14 principles of management."
+            }
+      ]
+},
+{
+      "id": "mgmt-22509-co1-lo3-p1",
+      "title": "CO1 – LO3 (Part 1): Functions of Management",
+      "category": "Management",
+      "difficulty": "Easy",
+      "durationMinutes": 15,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — Planning, organizing, staffing, directing, controlling, coordination, and leadership.",
+      "questions": [
+            {
+                  "id": "lo3p1-q1",
+                  "topic": "Recall/Remembering",
+                  "question": "Planning, organizing, directing and controlling are the—",
+                  "options": [
+                        "Objectives of management.",
+                        "Goals of management.",
+                        "Functions of management",
+                        "All of the above"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Planning, organizing, directing, and controlling are the core functions of management."
+            },
+            {
+                  "id": "lo3p1-q2",
+                  "topic": "Understanding",
+                  "question": "Guiding and supervising the efforts of subordinates towards the attainment of the organization’s goals describes the function of—",
+                  "options": [
+                        "Planning",
+                        "Controlling",
+                        "Staffing",
+                        "Directing"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Directing involves guiding, supervising, motivating, and leading subordinates to achieve organizational goals."
+            },
+            {
+                  "id": "lo3p1-q3",
+                  "topic": "Application",
+                  "question": "Staffing function of management comprises the activities of—",
+                  "options": [
+                        "Selecting the suitable person for positions",
+                        "Defining the requirements with regard to the people for the job to be done",
+                        "Training and developing staff to accomplish their task more effectively",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Staffing includes workforce planning/defining job requirements, recruitment and selection, and training and development."
+            },
+            {
+                  "id": "lo3p1-q4",
+                  "topic": "Understanding",
+                  "question": "Which managerial function clarifies the boundaries of authority and responsibility within a department?",
+                  "options": [
+                        "Planning",
+                        "Organizing",
+                        "Controlling",
+                        "Directing"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Organizing groups tasks into departments and defines authority, responsibility, and reporting relationships."
+            },
+            {
+                  "id": "lo3p1-q5",
+                  "topic": "Recall/Remembering",
+                  "question": "The following are the sub-functions of Directing except—",
+                  "options": [
+                        "Staffing",
+                        "Communication",
+                        "Leadership",
+                        "Motivation"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Communication, leadership, and motivation are elements of Directing; Staffing is a separate primary management function."
+            },
+            {
+                  "id": "lo3p1-q6",
+                  "topic": "Recall/Remembering",
+                  "question": "1. Setting up or establishment of standards:\n2. Measuring the actual performance\n3. Comparing the actual performance with established standards\n4. Take corrective actions if needed\n\nThese are the steps of—",
+                  "options": [
+                        "Planning",
+                        "Controlling",
+                        "Evaluating",
+                        "Organizing."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Setting standards, measuring actual performance, comparing against standards, and taking corrective action is the classic Controlling process."
+            },
+            {
+                  "id": "lo3p1-q7",
+                  "topic": "Understanding",
+                  "question": "Which function is regarded as the essence of management?",
+                  "options": [
+                        "Planning",
+                        "Staffing",
+                        "Coordination",
+                        "Organizing"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Coordination is regarded as the essence of management because it harmonizes all other functions and departmental efforts."
+            },
+            {
+                  "id": "lo3p1-q8",
+                  "topic": "Recall/Remembering",
+                  "question": "Directing function of management embraces activities of—",
+                  "options": [
+                        "Issuing orders to subordinates",
+                        "Guiding and teaching the subordinates",
+                        "Providing leadership and motivation to subordinates",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Directing encompasses issuing instructions, guiding/supervising employees, and providing leadership and motivation."
+            },
+            {
+                  "id": "lo3p1-q9",
+                  "topic": "Understanding",
+                  "question": "The relationship between leadership and management is most accurately stated as—",
+                  "options": [
+                        "Leadership is a subset of management",
+                        "There is no relationship between leadership and management",
+                        "Management is a subset of leadership",
+                        "Both are different things."
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "In classical management theory (and the provided answer key), leadership is treated as a key component/subset of the directing function within management."
+            },
+            {
+                  "id": "lo3p1-q10",
+                  "topic": "Application",
+                  "question": "To the extent that an executive is carrying out the functions of planning, organizing, staffing, directing and controlling, he is involved in—",
+                  "options": [
+                        "Administrative activities",
+                        "Financial activities",
+                        "Managerial activities",
+                        "Non managerial activities."
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Planning, organizing, staffing, directing, and controlling define managerial activities."
+            }
+      ]
+},
+{
+      "id": "mgmt-22509-co1-lo3-p2",
+      "title": "CO1 – LO3 (Part 2): Functions of Management",
+      "category": "Management",
+      "difficulty": "Easy",
+      "durationMinutes": 5,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — Includes the 2 complete, readable questions (Q7 & Q8) from the LO3 Part 2 assessment PDF (other rows had blank text in the source file).",
+      "questions": [
+            {
+                  "id": "lo3p2-q7",
+                  "topic": "Understanding",
+                  "question": "Strategic Planning and Tactical planning are the types of planning under the criteria—",
+                  "options": [
+                        "Coverage of activity",
+                        "Approach adopted",
+                        "Importance of contents",
+                        "Degree of formalization"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Classified by the importance of contents, plans are divided into strategic (long-term, organization-wide) and tactical (operational/short-term) plans."
+            },
+            {
+                  "id": "lo3p2-q8",
+                  "topic": "Recall/Remembering",
+                  "question": "Arrange the following steps of planning in correct sequence:\n1. Establish Objectives\n2. Identification of alternatives\n3. Selection of alternative\n4. Developing derivative/supportive plan\n5. Measuring and controlling the process",
+                  "options": [
+                        "1,2,4,3,5",
+                        "1,2,3,4,5",
+                        "1,2,3,5,4",
+                        "1,2,4,3,5"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The logical sequence of planning is: establish objectives (1) → identify alternatives (2) → select the best alternative (3) → develop derivative/supportive plans (4) → measure and control progress (5)."
+            }
+      ]
+},
+{
+      "id": "mgmt-22509-co1-lo4-p1",
+      "title": "CO1 – LO4 (Part 1): Organisation Structure",
+      "category": "Management",
+      "difficulty": "Medium",
+      "durationMinutes": 15,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — Principles of organisation, departmentation, span of control, organisation charts, and delegation.",
+      "questions": [
+            {
+                  "id": "lo4p1-q1",
+                  "topic": "Understanding",
+                  "question": "The following is not a principle of organisation—",
+                  "options": [
+                        "Principle of exception",
+                        "Principle of balance",
+                        "Principle of complexity",
+                        "Principle of co-ordination"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Exception, balance, and coordination are standard principles of organization; “complexity” is not a principle."
+            },
+            {
+                  "id": "lo4p1-q2",
+                  "topic": "Understanding",
+                  "question": "The process of dividing the work and then grouping them into units and subunits for the purpose of administration is known as—",
+                  "options": [
+                        "Departmentation",
+                        "Organisation structure",
+                        "Formation of expert Committee",
+                        "Dividing in Sections"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Departmentation is the process of dividing activities and grouping them into logical units or departments."
+            },
+            {
+                  "id": "lo4p1-q3",
+                  "topic": "Understanding",
+                  "question": "Span of Control means—",
+                  "options": [
+                        "The number of subordinates that a manager can supervise directly",
+                        "Time required to control process",
+                        "Power given to supervisors",
+                        "None of the above"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Span of control (or span of management) refers to the number of direct subordinates a manager can effectively supervise."
+            },
+            {
+                  "id": "lo4p1-q4",
+                  "topic": "Understanding",
+                  "question": "Organisational structure should not be static means—",
+                  "options": [
+                        "It should be dynamic",
+                        "Subject to change from time to time",
+                        "Shall be flexible.",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "A non-static organization structure must be dynamic, flexible, and adaptable to changing business conditions."
+            },
+            {
+                  "id": "lo4p1-q5",
+                  "topic": "Recall/Remembering",
+                  "question": ".......... of the enterprise influence the organization structure.",
+                  "options": [
+                        "Objectives",
+                        "Infrastructure",
+                        "Location of enterprise",
+                        "Mission of enterprise"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "An organization’s structure is designed primarily around its objectives so work is aligned to achieve them."
+            },
+            {
+                  "id": "lo4p1-q6",
+                  "topic": "Recall/Remembering",
+                  "question": "Plan that outlines who reports to whom and who is responsible for what is called as—",
+                  "options": [
+                        "Organisational Chart",
+                        "Organisational Chart",
+                        "Organisational Structure",
+                        "Organisational Plan"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "An organisational structure defines reporting relationships, authority lines, and responsibilities. (Note: options a and b are duplicated in the source PDF.)"
+            },
+            {
+                  "id": "lo4p1-q7",
+                  "topic": "Recall/Remembering",
+                  "question": "The following is not a principle of organisation:",
+                  "options": [
+                        "Principle of exception",
+                        "Principle of balance",
+                        "Principle of complexity",
+                        "Principle of co-ordination"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Principle of complexity is not a recognized principle of organization."
+            },
+            {
+                  "id": "lo4p1-q8",
+                  "topic": "Recall/Remembering",
+                  "question": "The organization chart will not show:",
+                  "options": [
+                        "How the work is divided",
+                        "Chain of command",
+                        "The informal organization",
+                        "The nature of the work performed by the components"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Per the provided assessment answer key, option (b) Chain of command is marked as the correct answer."
+            },
+            {
+                  "id": "lo4p1-q9",
+                  "topic": "Understanding",
+                  "question": "“No one on the organisation should have more than one boss” is a statement of:",
+                  "options": [
+                        "Principle of specialization",
+                        "Principle of authority",
+                        "Principle of unity of command",
+                        "Principle of span of control"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Unity of Command specifies that each employee should report to and take orders from only one boss."
+            },
+            {
+                  "id": "lo4p1-q10",
+                  "topic": "Recall/Remembering",
+                  "question": "Principle of Delegation is related with—",
+                  "options": [
+                        "Delegation of Power",
+                        "Delegation of Authority",
+                        "Delegation of Responsibility",
+                        "Delegation of work."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The Principle of Delegation refers specifically to delegating authority to subordinates so they can carry out assigned duties."
+            }
+      ]
+},
+{
+      "id": "mgmt-22509-co1-lo4-p2",
+      "title": "CO1 – LO4 (Part 2): Organisation Structure",
+      "category": "Management",
+      "difficulty": "Medium",
+      "durationMinutes": 20,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — All 15 questions from LO4 Part 2 covering Line, Functional, and Line & Staff organisation structures.",
+      "questions": [
+            {
+                  "id": "lo4p2-q1",
+                  "topic": "Understanding",
+                  "question": "Span of management means:",
+                  "options": [
+                        "A good organization should consist of departments.",
+                        "Authority of each person must be clearly defined",
+                        "Each subordinate should have one superior",
+                        "A manager can supervise a limited number of executives"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Span of management defines the limited number of subordinates/executives a manager can effectively supervise directly."
+            },
+            {
+                  "id": "lo4p2-q2",
+                  "topic": "Understanding",
+                  "question": "In which of the following organisation structure, each specialist is supposed to give his functional advice to all other foremen and workers:",
+                  "options": [
+                        "Line organisation",
+                        "Functional organisation",
+                        "Line and staff organisation",
+                        "All of the above"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "In a functional organization, specialists exercise authority and give functional advice across foremen and workers within their domain."
+            },
+            {
+                  "id": "lo4p2-q3",
+                  "topic": "Application",
+                  "question": "Suggest the suitable organisation structure for a big steel plant:",
+                  "options": [
+                        "Line organisation",
+                        "Functional organisation",
+                        "Line and staff organisation",
+                        "Flexible organization."
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Large manufacturing plants like steel plants benefit from a Line and Staff structure, combining clear command with expert specialist advice."
+            },
+            {
+                  "id": "lo4p2-q4",
+                  "topic": "Understanding",
+                  "question": "The process of dividing the work and then grouping them into units and subunits for the purpose of administration is known as:",
+                  "options": [
+                        "Departmentation",
+                        "Organisation structure",
+                        "Committee",
+                        "Sub unit."
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Departmentation divides work into manageable tasks and groups them into administrative units and subunits."
+            },
+            {
+                  "id": "lo4p2-q5",
+                  "topic": "Recall/Remembering",
+                  "question": "The following is also known as Military organisation:",
+                  "options": [
+                        "Line organisation",
+                        "Functional organisation",
+                        "Line and staff organisation",
+                        "None of the above"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Line organization is the oldest and simplest structure with a strict vertical chain of command, hence called Military organization."
+            },
+            {
+                  "id": "lo4p2-q6a",
+                  "topic": "Recall/Remembering",
+                  "question": "Which of the following is the oldest type of organization?",
+                  "options": [
+                        "Functional organization",
+                        "Line organization",
+                        "Line and staff organization",
+                        "Project Organization."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Line organization is the oldest form of formal organization structure."
+            },
+            {
+                  "id": "lo4p2-q7a",
+                  "topic": "Recall/Remembering",
+                  "question": "The following is not a principle of organisation:",
+                  "options": [
+                        "Principle of exception",
+                        "Principle of balance",
+                        "Principle of complexity",
+                        "Principle of co-ordination"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Principle of complexity is not a recognized principle of organization."
+            },
+            {
+                  "id": "lo4p2-q8a",
+                  "topic": "Recall/Remembering",
+                  "question": "The organization chart will not show:",
+                  "options": [
+                        "How the work is divided",
+                        "Chain of command",
+                        "The informal organization",
+                        "The nature of the work performed by the components"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Per the provided assessment answer key, option (b) Chain of command is marked as the correct answer."
+            },
+            {
+                  "id": "lo4p2-q9a",
+                  "topic": "Understanding",
+                  "question": "“No one on the organisation should have more than one boss” is a statement of:",
+                  "options": [
+                        "Principle of specialization",
+                        "Principle of authority",
+                        "Principle of unity of command",
+                        "Principle of span of control"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Unity of Command means every subordinate reports to only one superior."
+            },
+            {
+                  "id": "lo4p2-q10a",
+                  "topic": "Recall/Remembering",
+                  "question": "The following is not a type of organisation structure:",
+                  "options": [
+                        "Functional organisation",
+                        "Line organisation",
+                        "Line and staff organisation",
+                        "Flexible organisation"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Line, Functional, and Line & Staff are standard organization structures; “Flexible organisation” is not a standard type."
+            },
+            {
+                  "id": "lo4p2-q6b",
+                  "topic": "Recall/Remembering",
+                  "question": "In big super speciality hospitals, the following type of organization is commonly used:",
+                  "options": [
+                        "Line organisation",
+                        "Functional organisation",
+                        "Line and staff organisation",
+                        "None of the above."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Large super-specialty hospitals rely heavily on functional specialists across departments, matching the functional organization structure."
+            },
+            {
+                  "id": "lo4p2-q7b",
+                  "topic": "Understanding",
+                  "question": "Suggest the type of organization suitable for small toy manufacturing company having 50 employees:",
+                  "options": [
+                        "Line Organization",
+                        "Functional organisation",
+                        "Line and staff organisation",
+                        "Sole entrepreneurship."
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "For a small manufacturing firm with 50 employees, a simple Line Organization provides clear authority and low administrative overhead."
+            },
+            {
+                  "id": "lo4p2-q8b",
+                  "topic": "Recall/Remembering",
+                  "question": "Which type of organization is suitable for large manufacturing concerns capable of expansion in future:",
+                  "options": [
+                        "Line Organization",
+                        "Functional organisation",
+                        "Line and staff organisation",
+                        "Board of Directors."
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "Line and Staff organization scales well for large manufacturing enterprises with future expansion plans."
+            },
+            {
+                  "id": "lo4p2-q9b",
+                  "topic": "Understanding",
+                  "question": "Suggest the type of organization suitable for large Automobile industry producing 1000 cars per week:",
+                  "options": [
+                        "Line Organization",
+                        "Line & Staff Organization",
+                        "Functional Organization",
+                        "Flexible type."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "High-volume automobile manufacturing requires both clear line command and specialized staff support (quality, R&D, industrial engineering)."
+            },
+            {
+                  "id": "lo4p2-q10b",
+                  "topic": "Application",
+                  "question": "……………….. is the obligations of a subordinate for the performance of any job allotted by the superior.",
+                  "options": [
+                        "Authority",
+                        "Responsibility",
+                        "Both (a) & (b)",
+                        "None of the above"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Responsibility is the obligation of a subordinate to properly perform the task assigned by a superior."
+            }
+      ]
+},
+{
+      "id": "mgmt-22509-co1-lo5",
+      "title": "CO1 – LO5: Managerial Skills & Functional Areas",
+      "category": "Management",
+      "difficulty": "Medium",
+      "durationMinutes": 15,
+      "marksCorrect": 1,
+      "marksIncorrect": 0,
+      "description": "Subject Code 22509 (ME) — Technical, human relation, and conceptual skills plus functional areas of management.",
+      "questions": [
+            {
+                  "id": "lo5-q1",
+                  "topic": "Understanding",
+                  "question": "Management needs;",
+                  "options": [
+                        "Conceptual & Human Skills",
+                        "Technical & Human Skills",
+                        "Financial & Human Skills",
+                        "Commercial & Human Skills"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Management requires conceptual skills to see the big picture and human skills to lead and coordinate people."
+            },
+            {
+                  "id": "lo5-q2",
+                  "topic": "Understanding",
+                  "question": "“Person’s knowledge and proficiency in any type of process or technique” is the following type of managerial skill:",
+                  "options": [
+                        "Technical Skill",
+                        "Commercial Skill",
+                        "Conceptual Skill",
+                        "Human Relation Skill"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Technical skill is the hands-on knowledge and proficiency in specific methods, processes, tools, or techniques."
+            },
+            {
+                  "id": "lo5-q3",
+                  "topic": "Application",
+                  "question": "Mr. Ram joined a tractor manufacturing company as Production manager. Suggest the suitable skills required to perform his job efficiently:\n1. Technical skill\n2. Human relation\n3. Financial management\n4. Conceptual skill",
+                  "options": [
+                        "1,2,3,4",
+                        "1,2",
+                        "1,2,4",
+                        "1,2,3"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "A Production Manager (middle level) needs technical skill (1), human relations skill (2), and conceptual skill (4) to manage production efficiently."
+            },
+            {
+                  "id": "lo5-q4",
+                  "topic": "Application",
+                  "question": "Suggest the skills required for line supervisor:\n1. Technical skill\n2. Conceptual skill\n3. Human relationship\n4. Financial skill",
+                  "options": [
+                        "1,3",
+                        "1,2",
+                        "2,3",
+                        "1,4"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "First-line supervisors primarily need technical skill (1) to oversee shop-floor operations and human relationship skill (3) to lead workers."
+            },
+            {
+                  "id": "lo5-q5",
+                  "topic": "Application",
+                  "question": "“Ability to conceptualize the environment, the organization, and his own job, so that he can set appropriate goals for his organization, for himself and for his team.” This statement focuses on which managerial skill?",
+                  "options": [
+                        "Technical Skill",
+                        "Conceptual Skill",
+                        "Commercial Skill",
+                        "Financial Skill"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Seeing the organization as a whole and understanding how its parts fit into the external environment defines Conceptual Skill."
+            },
+            {
+                  "id": "lo5-q6",
+                  "topic": "Recall/Remembering",
+                  "question": "............... is also known as operational management.",
+                  "options": [
+                        "Middle level management",
+                        "Production management",
+                        "Personnel management",
+                        "Information management"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Production management oversees day-to-day manufacturing operations and is also called operational management."
+            },
+            {
+                  "id": "lo5-q7",
+                  "topic": "Recall/Remembering",
+                  "question": "Creation of demand, customer satisfaction, market share, generation of profits relate to:",
+                  "options": [
+                        "Financial management",
+                        "Marketing management",
+                        "Personnel management",
+                        "Advertisement management."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Marketing management focuses on creating demand, satisfying customers, growing market share, and generating profitable sales."
+            },
+            {
+                  "id": "lo5-q8",
+                  "topic": "Recall/Remembering",
+                  "question": "Financial management deals with:",
+                  "options": [
+                        "Procurement and utilization of funds",
+                        "Financial planning and forecasting",
+                        "Optimum funds utilization",
+                        "All of the above"
+                  ],
+                  "correctIndex": 3,
+                  "explanation": "Financial management covers procurement of funds, financial planning and forecasting, and optimum utilization of funds."
+            },
+            {
+                  "id": "lo5-q9",
+                  "topic": "Understanding",
+                  "question": "Manpower recruitment and training is the responsibility of:",
+                  "options": [
+                        "Board of Directors",
+                        "Personnel management",
+                        "Government",
+                        "HR manager"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Per the provided assessment answer key, personnel management is responsible for manpower recruitment and training."
+            },
+            {
+                  "id": "lo5-q10",
+                  "topic": "Recall/Remembering",
+                  "question": "“To produce goods and services of right quality and quantity at the right time and right manufacturing cost” is the objective of:",
+                  "options": [
+                        "Personnel management",
+                        "Information management",
+                        "Production management",
+                        "Top level management"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "This is the classic definition of the objective of Production Management (right quality, right quantity, right time, right cost)."
+            }
+      ]
+}
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'examprep_state_v1';
+
+    const DEFAULT_STATE = {
+      view: 'dashboard', // 'dashboard' | 'instructions' | 'exam' | 'results'
+      selectedTestId: null,
+      activeAttempt: null,
+      /* activeAttempt schema:
+        {
+          testId,
+          startedAt,
+          remainingSeconds,
+          currentIndex,
+          answers: { [qIndex]: optionIndex },
+          visited: { [qIndex]: true },
+          markedForReview: { [qIndex]: true }
+        }
+      */
+      lastResultId: null,
+      history: [],
+      /* history item schema:
+        {
+          id, testId, testTitle, category, difficulty,
+          completedAt, durationSeconds, timeTakenSeconds,
+          totalQuestions, marksCorrect, marksIncorrect,
+          score, maxScore, percentage, accuracy,
+          correctCount, incorrectCount, unattemptedCount,
+          answers: {}, markedForReview: {}, topicStats: {}
+        }
+      */
+      filters: {
+        search: '',
+        category: 'All',
+        difficulty: 'All'
+      },
+      reviewFilter: 'all', // 'all' | 'correct' | 'incorrect' | 'unattempted'
+      expandedQuestions: {} // { [qIndex]: boolean }
+    };
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          activeAttempt: parsed.activeAttempt || null,
+          lastResultId: parsed.lastResultId || null,
+          view: parsed.activeAttempt ? 'exam' : (parsed.view === 'results' && parsed.lastResultId ? 'results' : 'dashboard'),
+          selectedTestId: parsed.activeAttempt ? parsed.activeAttempt.testId : (parsed.selectedTestId || null),
+          filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          history: state.history,
+          activeAttempt: state.activeAttempt,
+          lastResultId: state.lastResultId,
+          selectedTestId: state.selectedTestId,
+          view: state.view === 'instructions' ? 'dashboard' : state.view,
+          filters: state.filters
+        }));
+      } catch (e) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    let state = loadPersistedState();
+    let timerInterval = null;
+    let donutChartInstance = null;
+
+    // =========================================================================
+    // 3. UTILITIES & HELPERS
+    // =========================================================================
+    function getTestById(id) {
+      return MOCK_TESTS.find(t => t.id === id) || null;
+    }
+
+    function getResultById(id) {
+      return state.history.find(h => h.id === id) || null;
+    }
+
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function computeStreak(history) {
+      if (!history.length) return 0;
+      const daySet = new Set(
+        history.map(item => {
+          const d = new Date(item.completedAt);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        })
+      );
+      let streak = 0;
+      const cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+
+      const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (!daySet.has(fmt(cursor))) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (daySet.has(fmt(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getQuestionStatus(attempt, qIndex) {
+      if (!attempt) return 'not-visited';
+      const isVisited = Boolean(attempt.visited[qIndex]);
+      const hasAnswer = attempt.answers[qIndex] !== undefined && attempt.answers[qIndex] !== null;
+      const isMarked = Boolean(attempt.markedForReview[qIndex]);
+
+      if (hasAnswer && isMarked) return 'answered-marked';
+      if (isMarked) return 'marked';
+      if (hasAnswer) return 'answered';
+      if (isVisited) return 'not-answered';
+      return 'not-visited';
+    }
+
+    function getStatusCounts(test, attempt) {
+      const counts = {
+        notVisited: 0,
+        notAnswered: 0,
+        answered: 0,
+        marked: 0,
+        answeredMarked: 0
+      };
+      test.questions.forEach((_, idx) => {
+        const st = getQuestionStatus(attempt, idx);
+        if (st === 'not-visited') counts.notVisited++;
+        else if (st === 'not-answered') counts.notAnswered++;
+        else if (st === 'answered') counts.answered++;
+        else if (st === 'marked') counts.marked++;
+        else if (st === 'answered-marked') counts.answeredMarked++;
+      });
+      return counts;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        danger: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg flex items-center gap-2 transition-all duration-200 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function difficultyBadgeClass(diff) {
+      if (diff === 'Easy') return 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200';
+      if (diff === 'Medium') return 'bg-amber-50 text-amber-700 ring-1 ring-amber-200';
+      return 'bg-rose-50 text-rose-700 ring-1 ring-rose-200';
+    }
+
+    function categoryColorClass(cat) {
+      if (cat === 'Physics') return 'bg-sky-50 text-sky-700 border-sky-200/80';
+      if (cat === 'Mathematics') return 'bg-indigo-50 text-indigo-700 border-indigo-200/80';
+      if (cat === 'Computer Science') return 'bg-violet-50 text-violet-700 border-violet-200/80';
+      return 'bg-teal-50 text-teal-700 border-teal-200/80';
+    }
+
+    function categoryIcon(cat) {
+      if (cat === 'Management') return 'briefcase';
+      if (cat === 'Physics') return 'atom';
+      if (cat === 'Mathematics') return 'sigma';
+      if (cat === 'Computer Science') return 'code-2';
+      return 'globe-2';
+    }
+
+    // =========================================================================
+    // 4. TIMER MANAGEMENT
+    // =========================================================================
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (state.view !== 'exam' || !state.activeAttempt) {
+          stopTimer();
+          return;
+        }
+        state.activeAttempt.remainingSeconds = Math.max(0, state.activeAttempt.remainingSeconds - 1);
+        saveState();
+        updateTimerDisplay();
+
+        if (state.activeAttempt.remainingSeconds <= 0) {
+          stopTimer();
+          showToast('Time is up! Your test has been automatically submitted.', 'warning');
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const rem = state.activeAttempt ? state.activeAttempt.remainingSeconds : 0;
+      const isUrgent = rem < 300; // under 5 minutes
+      const timerEl = document.getElementById('exam-timer');
+      const timerBox = document.getElementById('exam-timer-box');
+      if (timerEl) timerEl.textContent = formatTime(rem);
+      if (timerBox) {
+        timerBox.className = isUrgent
+          ? 'flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-rose-50 text-rose-600 border border-rose-200 timer-urgent'
+          : 'flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-slate-100 text-slate-800 border border-slate-200';
+      }
+      const modalTimer = document.getElementById('modal-time-left');
+      if (modalTimer) modalTimer.textContent = formatTime(rem);
+    }
+
+    // =========================================================================
+    // 5. CORE EXAM ACTIONS
+    // =========================================================================
+    function openInstructions(testId) {
+      state.selectedTestId = testId;
+      state.view = 'instructions';
+      closeModal();
+      closeDrawer();
+      stopTimer();
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function startNewExam(testId) {
+      const test = getTestById(testId);
+      if (!test) return;
+      state.activeAttempt = {
+        testId: test.id,
+        startedAt: Date.now(),
+        remainingSeconds: test.durationMinutes * 60,
+        currentIndex: 0,
+        answers: {},
+        visited: { 0: true },
+        markedForReview: {}
+      };
+      state.selectedTestId = test.id;
+      state.view = 'exam';
+      closeModal();
+      closeDrawer();
+      saveState();
+      render();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function resumeExam() {
+      if (!state.activeAttempt) return;
+      state.selectedTestId = state.activeAttempt.testId;
+      state.view = 'exam';
+      closeModal();
+      closeDrawer();
+      saveState();
+      render();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function discardActiveAttempt() {
+      state.activeAttempt = null;
+      stopTimer();
+      closeModal();
+      saveState();
+      showToast('In-progress attempt discarded.', 'info');
+      render();
+    }
+
+    function jumpToQuestion(idx) {
+      const test = getTestById(state.activeAttempt?.testId);
+      if (!test || idx < 0 || idx >= test.questions.length) return;
+      state.activeAttempt.currentIndex = idx;
+      state.activeAttempt.visited[idx] = true;
+      closeDrawer();
+      saveState();
+      render();
+    }
+
+    function selectOption(optionIdx) {
+      if (!state.activeAttempt) return;
+      const idx = state.activeAttempt.currentIndex;
+      state.activeAttempt.answers[idx] = optionIdx;
+      state.activeAttempt.visited[idx] = true;
+      saveState();
+      render();
+    }
+
+    function clearCurrentResponse() {
+      if (!state.activeAttempt) return;
+      const idx = state.activeAttempt.currentIndex;
+      delete state.activeAttempt.answers[idx];
+      saveState();
+      render();
+    }
+
+    function markForReviewAndNext() {
+      const test = getTestById(state.activeAttempt?.testId);
+      if (!test) return;
+      const idx = state.activeAttempt.currentIndex;
+      state.activeAttempt.markedForReview[idx] = true;
+      state.activeAttempt.visited[idx] = true;
+      if (idx < test.questions.length - 1) {
+        state.activeAttempt.currentIndex = idx + 1;
+        state.activeAttempt.visited[idx + 1] = true;
+      } else {
+        showToast('Question marked for review.', 'info');
+      }
+      saveState();
+      render();
+    }
+
+    function submitExam(isAuto = false) {
+      const attempt = state.activeAttempt;
+      if (!attempt) return;
+      const test = getTestById(attempt.testId);
+      if (!test) return;
+
+      stopTimer();
+      closeModal();
+      closeDrawer();
+
+      let correctCount = 0;
+      let incorrectCount = 0;
+      let unattemptedCount = 0;
+      const topicStats = {};
+
+      test.questions.forEach((q, idx) => {
+        if (!topicStats[q.topic]) {
+          topicStats[q.topic] = { total: 0, correct: 0, incorrect: 0, unattempted: 0 };
+        }
+        topicStats[q.topic].total++;
+
+        const selected = attempt.answers[idx];
+        if (selected === undefined || selected === null) {
+          unattemptedCount++;
+          topicStats[q.topic].unattempted++;
+        } else if (selected === q.correctIndex) {
+          correctCount++;
+          topicStats[q.topic].correct++;
+        } else {
+          incorrectCount++;
+          topicStats[q.topic].incorrect++;
+        }
+      });
+
+      const score = (correctCount * test.marksCorrect) + (incorrectCount * test.marksIncorrect);
+      const maxScore = test.questions.length * test.marksCorrect;
+      const rawPct = maxScore > 0 ? (score / maxScore) * 100 : 0;
+      const percentage = Math.max(0, Math.round(rawPct * 10) / 10);
+      const attempted = correctCount + incorrectCount;
+      const accuracy = attempted > 0 ? Math.round((correctCount / attempted) * 1000) / 10 : 0;
+      const totalDurationSec = test.durationMinutes * 60;
+      const timeTakenSeconds = Math.max(1, totalDurationSec - attempt.remainingSeconds);
+
+      const result = {
+        id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        testId: test.id,
+        testTitle: test.title,
+        category: test.category,
+        difficulty: test.difficulty,
+        completedAt: new Date().toISOString(),
+        durationSeconds: totalDurationSec,
+        timeTakenSeconds,
+        totalQuestions: test.questions.length,
+        marksCorrect: test.marksCorrect,
+        marksIncorrect: test.marksIncorrect,
+        score,
+        maxScore,
+        percentage,
+        accuracy,
+        correctCount,
+        incorrectCount,
+        unattemptedCount,
+        answers: { ...attempt.answers },
+        markedForReview: { ...attempt.markedForReview },
+        topicStats
+      };
+
+      state.history.unshift(result);
+      state.lastResultId = result.id;
+      state.activeAttempt = null;
+      state.reviewFilter = 'all';
+      state.expandedQuestions = {};
+      state.view = 'results';
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!isAuto) showToast('Test submitted successfully!', 'success');
+    }
+
+    function openResult(resultId) {
+      const r = getResultById(resultId);
+      if (!r) return;
+      state.lastResultId = r.id;
+      state.reviewFilter = 'all';
+      state.expandedQuestions = {};
+      state.view = 'results';
+      stopTimer();
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function goDashboard() {
+      state.view = 'dashboard';
+      state.selectedTestId = null;
+      stopTimer();
+      closeModal();
+      closeDrawer();
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =========================================================================
+    // 6. MODALS & DRAWERS
+    // =========================================================================
+    function openSubmitModal() {
+      const attempt = state.activeAttempt;
+      const test = getTestById(attempt?.testId);
+      if (!attempt || !test) return;
+
+      const counts = getStatusCounts(test, attempt);
+      const answeredTotal = counts.answered + counts.answeredMarked;
+      const unansweredTotal = counts.notAnswered + counts.notVisited;
+      const markedTotal = counts.marked + counts.answeredMarked;
+
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+          <div class="px-6 pt-6 pb-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="send" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 id="submit-modal-title" class="text-lg font-bold text-slate-900">Submit Test?</h3>
+                  <p class="text-xs text-slate-500">Time left: <span id="modal-time-left" class="font-mono font-semibold text-slate-700">${formatTime(attempt.remainingSeconds)}</span></p>
+                </div>
+              </div>
+              <button data-action="close-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100" aria-label="Close modal">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div class="mt-5 grid grid-cols-3 gap-2.5 text-center">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3">
+                <div class="text-2xl font-bold text-emerald-700 tabular-nums">${answeredTotal}</div>
+                <div class="text-[11px] font-medium text-emerald-800 mt-0.5">Answered</div>
+              </div>
+              <div class="rounded-xl bg-orange-50 border border-orange-200/80 p-3">
+                <div class="text-2xl font-bold text-orange-700 tabular-nums">${unansweredTotal}</div>
+                <div class="text-[11px] font-medium text-orange-800 mt-0.5">Unanswered</div>
+              </div>
+              <div class="rounded-xl bg-purple-50 border border-purple-200/80 p-3">
+                <div class="text-2xl font-bold text-purple-700 tabular-nums">${markedTotal}</div>
+                <div class="text-[11px] font-medium text-purple-800 mt-0.5">For Review</div>
+              </div>
+            </div>
+
+            ${unansweredTotal > 0 ? `
+              <div class="mt-4 flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200/70 px-3.5 py-2.5 text-xs text-amber-800">
+                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+                <span>You still have <strong>${unansweredTotal}</strong> unanswered ${unansweredTotal === 1 ? 'question' : 'questions'}. Once submitted, you cannot change your answers.</span>
+              </div>
+            ` : `
+              <div class="mt-4 flex items-start gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200/70 px-3.5 py-2.5 text-xs text-emerald-800">
+                <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5 text-emerald-600"></i>
+                <span>You have answered every question in this test. Ready to see your score and detailed explanations?</span>
+              </div>
+            `}
+          </div>
+          <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+            <button data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition">
+              Return to Test
+            </button>
+            <button data-action="confirm-submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+              Confirm & Submit
+            </button>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      lucide.createIcons({ attrs: { class: '' } });
+    }
+
+    function openClearHistoryModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden" role="dialog" aria-modal="true">
+          <div class="p-6">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Clear Test History?</h3>
+            <p class="text-sm text-slate-600 mt-1.5">This will permanently remove your ${state.history.length} saved test ${state.history.length === 1 ? 'attempt' : 'attempts'} and reset your streak.</p>
+          </div>
+          <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2.5">
+            <button data-action="close-modal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100">Cancel</button>
+            <button data-action="confirm-clear-history" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700">Clear History</button>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+      root.innerHTML = '';
+    }
+
+    function openDrawer() {
+      const test = getTestById(state.activeAttempt?.testId);
+      if (!test) return;
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      drawer.innerHTML = `
+        <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <span class="font-bold text-slate-900 text-sm">Question Palette</span>
+          <button data-action="close-drawer" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close palette">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4">
+          ${renderPaletteInner(test, state.activeAttempt)}
+        </div>
+        <div class="p-4 border-t border-slate-200 bg-slate-50">
+          <button data-action="open-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
+            Submit Test
+          </button>
+        </div>
+      `;
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('translate-x-full');
+      lucide.createIcons();
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (drawer) drawer.classList.add('translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. VIEW RENDERERS
+    // =========================================================================
+    function renderTopNav() {
+      const showBack = state.view !== 'dashboard';
+      return `
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <div>
+              ${showBack ? `
+                <button data-action="go-dashboard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                  <span>Dashboard</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+                <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span>Progress saved locally</span>
+              </div>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderDashboard() {
+      const categories = ['All', ...new Set(MOCK_TESTS.map(t => t.category))];
+      const difficulties = ['All', 'Easy', 'Medium', 'Hard'];
+
+      const searchLower = state.filters.search.trim().toLowerCase();
+      const filteredTests = MOCK_TESTS.filter(test => {
+        if (state.filters.category !== 'All' && test.category !== state.filters.category) return false;
+        if (state.filters.difficulty !== 'All' && test.difficulty !== state.filters.difficulty) return false;
+        if (searchLower) {
+          const hay = `${test.title} ${test.category} ${test.description} ${test.questions.map(q => q.topic).join(' ')}`.toLowerCase();
+          return hay.includes(searchLower);
+        }
+        return true;
+      });
+
+      // Summary metrics
+      const testsTaken = state.history.length;
+      const avgScore = testsTaken > 0
+        ? Math.round((state.history.reduce((sum, h) => sum + h.percentage, 0) / testsTaken) * 10) / 10
+        : null;
+      const streak = computeStreak(state.history);
+      const bestScore = testsTaken > 0
+        ? Math.max(...state.history.map(h => h.percentage))
+        : null;
+
+      // Resume banner if activeAttempt exists
+      const resumeTest = state.activeAttempt ? getTestById(state.activeAttempt.testId) : null;
+      const resumeCounts = resumeTest ? getStatusCounts(resumeTest, state.activeAttempt) : null;
+
+      return `
+        ${renderTopNav()}
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
+
+          <!-- Hero / Summary Strip -->
+          <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Ready for your next mock test?</h1>
+              <p class="text-slate-600 mt-1 text-sm sm:text-base">Practice under timed exam conditions and review detailed step-by-step explanations.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full lg:w-auto lg:min-w-[440px]">
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 sm:p-4">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-indigo-500"></i>
+                  <span>Tests Taken</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${testsTaken}</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 sm:p-4">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-500"></i>
+                  <span>Avg Score</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${avgScore !== null ? `${avgScore}%` : '—'}</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 sm:p-4">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i>
+                  <span>Streak</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${streak} ${streak === 1 ? 'day' : 'days'}</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- In-Progress Banner -->
+          ${resumeTest ? `
+            <section class="bg-indigo-600 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="play-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs uppercase tracking-wider font-semibold text-indigo-200">Test in Progress</div>
+                  <div class="font-bold text-base sm:text-lg leading-snug">${escapeHtml(resumeTest.title)}</div>
+                  <div class="text-xs text-indigo-100 mt-0.5 tabular-nums">
+                    ${resumeCounts.answered + resumeCounts.answeredMarked} of ${resumeTest.questions.length} answered &bull; ${formatTime(state.activeAttempt.remainingSeconds)} remaining
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button data-action="discard-attempt" class="px-3.5 py-2 rounded-xl text-sm font-medium text-indigo-100 hover:text-white hover:bg-white/10 transition">
+                  Discard
+                </button>
+                <button data-action="resume-exam" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm inline-flex items-center gap-1.5">
+                  <span>Resume Test</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Search & Filters -->
+          <section class="space-y-3.5">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="search-input"
+                  type="text"
+                  value="${escapeHtml(state.filters.search)}"
+                  placeholder="Search tests by subject, title, or topic..."
+                  class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition shadow-xs"
+                />
+                ${state.filters.search ? `
+                  <button data-action="clear-search" class="p-1 rounded-md text-slate-400 hover:text-slate-600 absolute right-2.5 top-1/2 -translate-y-1/2" aria-label="Clear search">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+              </div>
+
+              <select id="difficulty-filter" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 shadow-xs sm:w-44">
+                ${difficulties.map(d => `<option value="${d}" ${state.filters.difficulty === d ? 'selected' : ''}>${d === 'All' ? 'All Difficulties' : d}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              ${categories.map(cat => {
+                const active = state.filters.category === cat;
+                return `
+                  <button
+                    data-action="filter-category"
+                    data-category="${escapeHtml(cat)}"
+                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    }"
+                  >
+                    ${escapeHtml(cat)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Mock Tests Grid -->
+          <section>
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="text-lg font-bold text-slate-900">Available Mock Tests</h2>
+              <span class="text-xs font-medium text-slate-500">${filteredTests.length} ${filteredTests.length === 1 ? 'test' : 'tests'}</span>
+            </div>
+
+            ${MOCK_TESTS.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="folder-plus" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-slate-900">No subjects or mock tests yet</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Add your subjects and MCQ questions to the <code class="inline-code">MOCK_TESTS</code> array to start practicing.</p>
+              </div>
+            ` : filteredTests.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="search-x" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-slate-900">No matching tests found</h3>
+                <p class="text-sm text-slate-500 mt-1">Try adjusting your search query or clearing the category filter.</p>
+                <button data-action="reset-filters" class="mt-4 px-4 py-2 rounded-xl text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition">
+                  Reset Filters
+                </button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                ${filteredTests.map(test => {
+                  const attemptsForTest = state.history.filter(h => h.testId === test.id);
+                  const latest = attemptsForTest[0] || null;
+                  return `
+                    <article class="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-indigo-200 transition p-5 flex flex-col">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${categoryColorClass(test.category)}">
+                          <i data-lucide="${categoryIcon(test.category)}" class="w-3.5 h-3.5"></i>
+                          <span>${escapeHtml(test.category)}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${difficultyBadgeClass(test.difficulty)}">
+                          ${escapeHtml(test.difficulty)}
+                        </span>
+                      </div>
+
+                      <h3 class="text-lg font-bold text-slate-900 mt-3.5 leading-snug">${escapeHtml(test.title)}</h3>
+                      <p class="text-sm text-slate-600 mt-1.5 line-clamp-2 flex-1">${escapeHtml(test.description)}</p>
+
+                      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600">
+                        <span class="inline-flex items-center gap-1.5">
+                          <i data-lucide="list-checks" class="w-3.5 h-3.5 text-slate-400"></i>
+                          ${test.questions.length} Questions
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                          <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                          ${test.durationMinutes} Mins
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                          <i data-lucide="award" class="w-3.5 h-3.5 text-slate-400"></i>
+                          +${test.marksCorrect} / ${test.marksIncorrect === 0 ? '0' : test.marksIncorrect}
+                        </span>
+                      </div>
+
+                      <div class="mt-4 flex items-center justify-between gap-3">
+                        ${latest ? `
+                          <button data-action="open-result" data-result-id="${latest.id}" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                            Last: ${latest.percentage}%
+                          </button>
+                        ` : `
+                          <span class="text-xs font-medium text-slate-400">Not attempted yet</span>
+                        `}
+
+                        <button data-action="open-instructions" data-test-id="${test.id}" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition inline-flex items-center gap-1.5 shadow-xs">
+                          <span>${latest ? 'Retake Test' : 'Start Test'}</span>
+                          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- Recent Activity History -->
+          ${state.history.length > 0 ? `
+            <section class="pt-2">
+              <div class="flex items-center justify-between mb-3.5">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="text-lg font-bold text-slate-900">Recent Test History</h2>
+                  ${bestScore !== null ? `<span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">Best: ${bestScore}%</span>` : ''}
+                </div>
+                <button data-action="open-clear-history" class="text-xs font-medium text-slate-500 hover:text-rose-600 transition inline-flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  Clear history
+                </button>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 border-b border-slate-200/80 text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                      <tr>
+                        <th class="px-4 sm:px-5 py-3">Test</th>
+                        <th class="px-4 py-3">Score</th>
+                        <th class="px-4 py-3 hidden sm:table-cell">Accuracy</th>
+                        <th class="px-4 py-3 hidden md:table-cell">Time</th>
+                        <th class="px-4 py-3 hidden lg:table-cell">Completed</th>
+                        <th class="px-4 sm:px-5 py-3 text-right">Review</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${state.history.slice(0, 8).map(item => `
+                        <tr class="hover:bg-slate-50/80 transition">
+                          <td class="px-4 sm:px-5 py-3.5">
+                            <div class="font-semibold text-slate-900">${escapeHtml(item.testTitle)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(item.category)} &bull; ${escapeHtml(item.difficulty)}</div>
+                          </td>
+                          <td class="px-4 py-3.5 tabular-nums">
+                            <span class="font-bold text-slate-900">${item.score}/${item.maxScore}</span>
+                            <span class="ml-1.5 text-xs font-semibold px-1.5 py-0.5 rounded-md ${item.percentage >= 70 ? 'bg-emerald-50 text-emerald-700' : item.percentage >= 40 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}">${item.percentage}%</span>
+                          </td>
+                          <td class="px-4 py-3.5 hidden sm:table-cell tabular-nums text-slate-600">${item.accuracy}%</td>
+                          <td class="px-4 py-3.5 hidden md:table-cell tabular-nums font-mono text-xs text-slate-600">${formatTime(item.timeTakenSeconds)}</td>
+                          <td class="px-4 py-3.5 hidden lg:table-cell text-xs text-slate-500">${new Date(item.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                          <td class="px-4 sm:px-5 py-3.5 text-right">
+                            <button data-action="open-result" data-result-id="${item.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                              View Report
+                            </button>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          ` : ''}
+        </main>
+      `;
+    }
+
+    function renderInstructions() {
+      const test = getTestById(state.selectedTestId);
+      if (!test) return renderDashboard();
+      const maxScore = test.questions.length * test.marksCorrect;
+      const hasSameInProgress = state.activeAttempt && state.activeAttempt.testId === test.id;
+
+      return `
+        ${renderTopNav()}
+        <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${categoryColorClass(test.category)}">
+                  <i data-lucide="${categoryIcon(test.category)}" class="w-3.5 h-3.5"></i>
+                  ${escapeHtml(test.category)}
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${difficultyBadgeClass(test.difficulty)}">
+                  ${escapeHtml(test.difficulty)}
+                </span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(test.title)}</h1>
+              <p class="text-slate-600 mt-2 text-sm sm:text-base">${escapeHtml(test.description)}</p>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div class="text-xs font-medium text-slate-500">Questions</div>
+                  <div class="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">${test.questions.length}</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div class="text-xs font-medium text-slate-500">Duration</div>
+                  <div class="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">${test.durationMinutes} min</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div class="text-xs font-medium text-slate-500">Correct Answer</div>
+                  <div class="text-xl font-bold text-emerald-600 mt-0.5 tabular-nums">+${test.marksCorrect}</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div class="text-xs font-medium text-slate-500">Negative Marking</div>
+                  <div class="text-xl font-bold ${test.marksIncorrect < 0 ? 'text-rose-600' : 'text-slate-700'} mt-0.5 tabular-nums">${test.marksIncorrect === 0 ? 'None (0)' : test.marksIncorrect}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              <div>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">General Instructions</h2>
+                <ul class="space-y-2.5 text-sm text-slate-700">
+                  <li class="flex items-start gap-2.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <span>The total marks for this mock test are <strong>${maxScore}</strong>. Each question has exactly one correct option among A, B, C, or D.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <i data-lucide="clock" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <span>The countdown timer starts immediately when you click <strong>Start Test</strong>. It turns red under 5 minutes and automatically submits at 00:00.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <i data-lucide="keyboard" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <span>Keyboard shortcuts are supported: press <span class="inline-code">A</span>–<span class="inline-code">D</span> (or <span class="inline-code">1</span>–<span class="inline-code">4</span>) to select an option, and <span class="inline-code">←</span> / <span class="inline-code">→</span> to move between questions.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <i data-lucide="save" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <span>Your answers and remaining time are automatically saved in your browser so refreshing won’t lose your progress.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl border border-slate-200/70 p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Question Palette Legend</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700 font-medium">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-md bg-slate-100 border border-slate-300 text-slate-600 flex items-center justify-center font-bold text-[11px]">1</span>
+                    <span>Not Visited</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-md bg-orange-500 text-white flex items-center justify-center font-bold text-[11px]">2</span>
+                    <span>Not Answered</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-md bg-emerald-500 text-white flex items-center justify-center font-bold text-[11px]">3</span>
+                    <span>Answered</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-md bg-purple-600 text-white flex items-center justify-center font-bold text-[11px]">4</span>
+                    <span>Marked for Review</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 sm:col-span-2">
+                    <span class="w-6 h-6 rounded-md bg-purple-600 text-white flex items-center justify-center font-bold text-[11px] relative">
+                      5
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white absolute -bottom-1 -right-1"></span>
+                    </span>
+                    <span>Answered & Marked for Review (counted as answered upon submission)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                <button data-action="go-dashboard" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition">
+                  Back to Dashboard
+                </button>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                  ${hasSameInProgress ? `
+                    <button data-action="resume-exam" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                      Resume Previous Attempt
+                    </button>
+                  ` : ''}
+                  <button data-action="start-exam" data-test-id="${test.id}" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition inline-flex items-center justify-center gap-2">
+                    <span>${hasSameInProgress ? 'Start Fresh' : 'Start Test'}</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderPaletteInner(test, attempt) {
+      const counts = getStatusCounts(test, attempt);
+      const currentIdx = attempt.currentIndex;
+
+      return `
+        <div class="space-y-4">
+          <!-- Status Legend with Live Counts -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+              <span class="w-5 h-5 rounded bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">${counts.answered}</span>
+              <span class="text-slate-600 font-medium truncate">Answered</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+              <span class="w-5 h-5 rounded bg-orange-500 text-white text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">${counts.notAnswered}</span>
+              <span class="text-slate-600 font-medium truncate">Not Answered</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+              <span class="w-5 h-5 rounded bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">${counts.notVisited}</span>
+              <span class="text-slate-600 font-medium truncate">Not Visited</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+              <span class="w-5 h-5 rounded bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">${counts.marked}</span>
+              <span class="text-slate-600 font-medium truncate">Marked</span>
+            </div>
+            <div class="col-span-2 flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+              <span class="w-5 h-5 rounded bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0 relative">
+                ${counts.answeredMarked}
+                <span class="w-2 h-2 rounded-full bg-emerald-400 border border-white absolute -bottom-0.5 -right-0.5"></span>
+              </span>
+              <span class="text-slate-600 font-medium">Answered & Marked for Review</span>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3">
+            <div class="text-xs font-semibold text-slate-500 mb-2.5">Questions (click to jump)</div>
+            <div class="grid grid-cols-5 gap-2">
+              ${test.questions.map((_, idx) => {
+                const st = getQuestionStatus(attempt, idx);
+                const isCurrent = idx === currentIdx;
+                let cls = 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200/70';
+                if (st === 'not-answered') cls = 'bg-orange-500 text-white border border-orange-500 hover:bg-orange-600';
+                else if (st === 'answered') cls = 'bg-emerald-500 text-white border border-emerald-500 hover:bg-emerald-600';
+                else if (st === 'marked') cls = 'bg-purple-600 text-white border border-purple-600 hover:bg-purple-700';
+                else if (st === 'answered-marked') cls = 'bg-purple-600 text-white border border-purple-600 hover:bg-purple-700';
+
+                const ring = isCurrent ? 'ring-2 ring-offset-2 ring-indigo-600' : '';
+                return `
+                  <button
+                    data-action="jump-question"
+                    data-index="${idx}"
+                    class="palette-btn h-10 rounded-lg font-bold text-sm tabular-nums relative flex items-center justify-center ${cls} ${ring}"
+                    aria-label="Question ${idx + 1}"
+                  >
+                    ${idx + 1}
+                    ${st === 'answered-marked' ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white absolute -bottom-1 -right-1"></span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExamMode() {
+      const attempt = state.activeAttempt;
+      const test = getTestById(attempt?.testId);
+      if (!attempt || !test) return renderDashboard();
+
+      const idx = attempt.currentIndex;
+      const q = test.questions[idx];
+      const selected = attempt.answers[idx];
+      const isMarked = Boolean(attempt.markedForReview[idx]);
+      const isUrgent = attempt.remainingSeconds < 300;
+      const counts = getStatusCounts(test, attempt);
+      const answeredTotal = counts.answered + counts.answeredMarked;
+      const labels = ['A', 'B', 'C', 'D'];
+
+      return `
+        <!-- Distraction-Free Sticky Exam Header -->
+        <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="min-w-0">
+                <h1 class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(test.title)}</h1>
+                <div class="text-[11px] font-medium text-slate-500 tabular-nums hidden sm:block">
+                  ${answeredTotal}/${test.questions.length} answered &bull; ${escapeHtml(test.category)}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div id="exam-timer-box" class="${isUrgent
+                ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-rose-50 text-rose-600 border border-rose-200 timer-urgent'
+                : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-slate-100 text-slate-800 border border-slate-200'
+              }">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span id="exam-timer">${formatTime(attempt.remainingSeconds)}</span>
+              </div>
+
+              <button data-action="open-drawer" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Open question palette">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              </button>
+
+              <button data-action="open-submit" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                Submit Test
+              </button>
+            </div>
+          </div>
+          <!-- Subtle progress bar -->
+          <div class="h-1 w-full bg-slate-100">
+            <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${Math.round((answeredTotal / test.questions.length) * 100)}%"></div>
+          </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col lg:flex-row gap-6">
+          <!-- Question Area -->
+          <div class="flex-1 min-w-0 flex flex-col">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs flex-1 flex flex-col">
+              <!-- Question Header -->
+              <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums">
+                    Question ${idx + 1} of ${test.questions.length}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
+                    ${escapeHtml(q.topic)}
+                  </span>
+                  ${isMarked ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-xs font-semibold border border-purple-200">
+                      <i data-lucide="flag" class="w-3 h-3"></i>
+                      Marked
+                    </span>
+                  ` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold tabular-nums">
+                  <span class="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">+${test.marksCorrect}</span>
+                  <span class="${test.marksIncorrect < 0 ? 'text-rose-600 bg-rose-50' : 'text-slate-500 bg-slate-100'} px-2 py-0.5 rounded">${test.marksIncorrect === 0 ? '0' : test.marksIncorrect}</span>
+                </div>
+              </div>
+
+              <!-- Question Body -->
+              <div class="p-5 sm:p-7 flex-1">
+                <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line">
+                  ${escapeHtml(q.question)}
+                </h2>
+                ${q.math ? `
+                  <div class="mt-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80 text-base sm:text-lg font-medium text-slate-900 math-expr">
+                    ${q.math}
+                  </div>
+                ` : ''}
+                ${q.code ? `<pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>` : ''}
+
+                <!-- Options -->
+                <div class="mt-6 space-y-3" role="radiogroup" aria-label="Answer options">
+                  ${q.options.map((opt, optIdx) => {
+                    const isSelected = selected === optIdx;
+                    return `
+                      <button
+                        type="button"
+                        data-action="select-option"
+                        data-option="${optIdx}"
+                        role="radio"
+                        aria-checked="${isSelected ? 'true' : 'false'}"
+                        class="option-card w-full text-left p-4 rounded-xl border-2 flex items-center gap-3.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 ${
+                          isSelected
+                            ? 'is-selected border-indigo-600 bg-indigo-50/70 shadow-xs'
+                            : 'border-slate-200 bg-white'
+                        }"
+                      >
+                        <span class="w-8 h-8 rounded-lg text-sm font-bold flex items-center justify-center shrink-0 transition ${
+                          isSelected
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }">
+                          ${labels[optIdx]}
+                        </span>
+                        <span class="text-sm sm:text-base font-medium ${isSelected ? 'text-indigo-950' : 'text-slate-800'} flex-1">
+                          ${escapeHtml(opt)}
+                        </span>
+                        <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'
+                        }">
+                          ${isSelected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                        </span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Controls Bar -->
+              <div class="px-4 sm:px-6 py-4 bg-slate-50/80 border-t border-slate-100 rounded-b-2xl flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    data-action="clear-response"
+                    ${selected === undefined ? 'disabled' : ''}
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-45 disabled:pointer-events-none transition"
+                  >
+                    Clear Response
+                  </button>
+                  <button
+                    data-action="mark-review-next"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 transition inline-flex items-center gap-1.5"
+                  >
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                    <span>Mark for Review & Next</span>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    data-action="prev-question"
+                    ${idx === 0 ? 'disabled' : ''}
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition inline-flex items-center gap-1"
+                  >
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    Previous
+                  </button>
+
+                  ${idx < test.questions.length - 1 ? `
+                    <button
+                      data-action="next-question"
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition inline-flex items-center gap-1"
+                    >
+                      Next
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  ` : `
+                    <button
+                      data-action="open-submit"
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition inline-flex items-center gap-1.5"
+                    >
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                      Submit Test
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Question Palette Sidebar -->
+          <aside class="hidden lg:flex lg:flex-col w-80 shrink-0">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sticky top-24">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-900 text-sm">Question Palette</h3>
+                <span class="text-xs font-semibold text-slate-500 tabular-nums">${answeredTotal}/${test.questions.length} Done</span>
+              </div>
+              ${renderPaletteInner(test, attempt)}
+              <button data-action="open-submit" class="mt-5 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-xs">
+                Submit Test
+              </button>
+            </div>
+          </aside>
+        </main>
+      `;
+    }
+
+    function renderResults() {
+      const result = getResultById(state.lastResultId);
+      const test = result ? getTestById(result.testId) : null;
+      if (!result || !test) return renderDashboard();
+
+      const labels = ['A', 'B', 'C', 'D'];
+      const topicEntries = Object.entries(result.topicStats || {}).sort((a, b) => {
+        const pctA = a[1].total ? a[1].correct / a[1].total : 0;
+        const pctB = b[1].total ? b[1].correct / b[1].total : 0;
+        return pctB - pctA;
+      });
+
+      const filterCounts = {
+        all: test.questions.length,
+        correct: result.correctCount,
+        incorrect: result.incorrectCount,
+        unattempted: result.unattemptedCount
+      };
+
+      const filteredItems = test.questions
+        .map((q, idx) => {
+          const selected = result.answers[idx];
+          let status = 'unattempted';
+          if (selected !== undefined && selected !== null) {
+            status = selected === q.correctIndex ? 'correct' : 'incorrect';
+          }
+          return { q, idx, selected, status };
+        })
+        .filter(item => state.reviewFilter === 'all' || item.status === state.reviewFilter);
+
+      return `
+        ${renderTopNav()}
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+          <!-- Score Hero Banner -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${categoryColorClass(result.category)} mb-2.5">
+                  <i data-lucide="${categoryIcon(result.category)}" class="w-3.5 h-3.5"></i>
+                  ${escapeHtml(result.category)} &bull; ${escapeHtml(result.difficulty)}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(result.testTitle)}</h1>
+                <p class="text-sm text-slate-500 mt-1">Completed on ${new Date(result.completedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="text-center px-5 py-3.5 rounded-2xl bg-indigo-50 border border-indigo-200/80">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Score</div>
+                  <div class="text-3xl font-extrabold text-indigo-900 tabular-nums mt-0.5">${result.score}<span class="text-base font-semibold text-indigo-400">/${result.maxScore}</span></div>
+                </div>
+                <div class="text-center px-5 py-3.5 rounded-2xl ${result.percentage >= 70 ? 'bg-emerald-50 border-emerald-200/80' : result.percentage >= 40 ? 'bg-amber-50 border-amber-200/80' : 'bg-rose-50 border-rose-200/80'} border">
+                  <div class="text-xs font-semibold uppercase tracking-wider ${result.percentage >= 70 ? 'text-emerald-700' : result.percentage >= 40 ? 'text-amber-700' : 'text-rose-700'}">Percent</div>
+                  <div class="text-3xl font-extrabold tabular-nums mt-0.5 ${result.percentage >= 70 ? 'text-emerald-800' : result.percentage >= 40 ? 'text-amber-800' : 'text-rose-800'}">${result.percentage}%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metrics Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-6 border-t border-slate-100">
+              <div class="rounded-xl bg-slate-50 p-3.5">
+                <div class="text-xs text-slate-500 font-medium">Accuracy</div>
+                <div class="text-xl font-bold text-slate-900 tabular-nums mt-0.5">${result.accuracy}%</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3.5">
+                <div class="text-xs text-slate-500 font-medium">Time Taken</div>
+                <div class="text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5">${formatTime(result.timeTakenSeconds)}</div>
+              </div>
+              <div class="rounded-xl bg-emerald-50/70 p-3.5 border border-emerald-100">
+                <div class="text-xs text-emerald-700 font-medium">Correct</div>
+                <div class="text-xl font-bold text-emerald-700 tabular-nums mt-0.5">${result.correctCount}</div>
+              </div>
+              <div class="rounded-xl bg-rose-50/70 p-3.5 border border-rose-100">
+                <div class="text-xs text-rose-700 font-medium">Incorrect</div>
+                <div class="text-xl font-bold text-rose-700 tabular-nums mt-0.5">${result.incorrectCount}</div>
+              </div>
+              <div class="rounded-xl bg-slate-100/80 p-3.5 col-span-2 sm:col-span-1">
+                <div class="text-xs text-slate-600 font-medium">Unattempted</div>
+                <div class="text-xl font-bold text-slate-700 tabular-nums mt-0.5">${result.unattemptedCount}</div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <button data-action="open-instructions" data-test-id="${test.id}" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition inline-flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                Retake Test
+              </button>
+              <button data-action="go-dashboard" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold transition inline-flex items-center gap-2">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                Back to Dashboard
+              </button>
+            </div>
+          </section>
+
+          <!-- Visual Breakdown Charts -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+              <h2 class="text-base font-bold text-slate-900 mb-4">Answer Distribution</h2>
+              <div class="relative h-64">
+                <canvas id="results-donut-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+              <h2 class="text-base font-bold text-slate-900 mb-4">Performance by Topic</h2>
+              <div class="space-y-4">
+                ${topicEntries.map(([topic, stat]) => {
+                  const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+                  const barColor = pct >= 75 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+                  return `
+                    <div>
+                      <div class="flex items-center justify-between text-sm mb-1.5">
+                        <span class="font-semibold text-slate-800">${escapeHtml(topic)}</span>
+                        <span class="text-xs font-semibold text-slate-500 tabular-nums">${stat.correct}/${stat.total} correct (${pct}%)</span>
+                      </div>
+                      <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Detailed Review Section -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Detailed Question Review</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Click any question to expand options and step-by-step explanations.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-action="expand-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Expand All</button>
+                <button data-action="collapse-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Collapse All</button>
+              </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="px-5 sm:px-6 py-3 bg-slate-50/70 border-b border-slate-100 flex items-center gap-2 overflow-x-auto">
+              ${[
+                { key: 'all', label: 'All' },
+                { key: 'correct', label: 'Correct' },
+                { key: 'incorrect', label: 'Incorrect' },
+                { key: 'unattempted', label: 'Unattempted' }
+              ].map(f => {
+                const active = state.reviewFilter === f.key;
+                return `
+                  <button
+                    data-action="filter-review"
+                    data-filter="${f.key}"
+                    class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }"
+                  >
+                    ${f.label} <span class="ml-1 opacity-80 tabular-nums">(${filterCounts[f.key]})</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Accordion List -->
+            <div class="divide-y divide-slate-100">
+              ${filteredItems.length === 0 ? `
+                <div class="p-10 text-center text-sm text-slate-500">
+                  No questions match the selected filter.
+                </div>
+              ` : filteredItems.map(({ q, idx, selected, status }) => {
+                const isExpanded = Boolean(state.expandedQuestions[idx]);
+                const badge = status === 'correct'
+                  ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Correct (+${result.marksCorrect})</span>`
+                  : status === 'incorrect'
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Incorrect (${result.marksIncorrect})</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Unattempted (0)</span>`;
+
+                return `
+                  <div class="bg-white">
+                    <button
+                      type="button"
+                      data-action="toggle-expand"
+                      data-index="${idx}"
+                      class="w-full text-left px-5 sm:px-6 py-4 flex items-start justify-between gap-4 hover:bg-slate-50/70 transition"
+                    >
+                      <div class="flex items-start gap-3.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums ${
+                          status === 'correct' ? 'bg-emerald-500 text-white' :
+                          status === 'incorrect' ? 'bg-rose-500 text-white' :
+                          'bg-slate-200 text-slate-700'
+                        }">${idx + 1}</span>
+                        <div class="min-w-0">
+                          <div class="flex flex-wrap items-center gap-2 mb-1">
+                            ${badge}
+                            <span class="text-xs font-medium text-slate-500">${escapeHtml(q.topic)}</span>
+                          </div>
+                          <p class="text-sm font-semibold text-slate-900 ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">${escapeHtml(q.question)}</p>
+                        </div>
+                      </div>
+                      <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-slate-400 shrink-0 mt-1"></i>
+                    </button>
+
+                    ${isExpanded ? `
+                      <div class="px-5 sm:px-6 pb-5 pl-14 sm:pl-16 space-y-4">
+                        ${q.math ? `<div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium math-expr">${q.math}</div>` : ''}
+                        ${q.code ? `<pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>` : ''}
+
+                        <div class="space-y-2">
+                          ${q.options.map((opt, optIdx) => {
+                            const isCorrect = optIdx === q.correctIndex;
+                            const isUserPick = optIdx === selected;
+                            let rowCls = 'border-slate-200 bg-white text-slate-700';
+                            let icon = '';
+                            if (isCorrect) {
+                              rowCls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                              icon = '<span class="ml-auto text-xs font-bold text-emerald-700 inline-flex items-center gap-1"><i data-lucide="check" class="w-4 h-4"></i>Correct Answer</span>';
+                            } else if (isUserPick && !isCorrect) {
+                              rowCls = 'border-rose-400 bg-rose-50 text-rose-950 font-semibold';
+                              icon = '<span class="ml-auto text-xs font-bold text-rose-700 inline-flex items-center gap-1"><i data-lucide="x" class="w-4 h-4"></i>Your Answer</span>';
+                            }
+                            return `
+                              <div class="p-3 rounded-xl border text-sm flex flex-wrap items-center gap-2.5 ${rowCls}">
+                                <span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 ${
+                                  isCorrect ? 'bg-emerald-600 text-white' :
+                                  isUserPick ? 'bg-rose-600 text-white' :
+                                  'bg-slate-100 text-slate-600'
+                                }">${labels[optIdx]}</span>
+                                <span class="flex-1 min-w-[160px]">${escapeHtml(opt)}</span>
+                                ${icon}
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+
+                        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4">
+                          <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1.5">
+                            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                            Step-by-Step Explanation
+                          </div>
+                          <p class="text-sm text-slate-800 leading-relaxed">${q.explanation}</p>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function initResultsChart() {
+      if (donutChartInstance) {
+        donutChartInstance.destroy();
+        donutChartInstance = null;
+      }
+      if (state.view !== 'results') return;
+      const result = getResultById(state.lastResultId);
+      const canvas = document.getElementById('results-donut-chart');
+      if (!canvas || !result || typeof Chart === 'undefined') return;
+
+      donutChartInstance = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Correct', 'Incorrect', 'Unattempted'],
+          datasets: [{
+            data: [result.correctCount, result.incorrectCount, result.unattemptedCount],
+            backgroundColor: ['#10b981', '#f43f5e', '#cbd5e1'],
+            borderColor: '#ffffff',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 16,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                font: { family: 'Inter', size: 12, weight: '600' },
+                color: '#334155'
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.raw || 0;
+                  const pct = result.totalQuestions > 0 ? Math.round((val / result.totalQuestions) * 100) : 0;
+                  return ` ${ctx.label}: ${val} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. MASTER RENDER & EVENT DELEGATION
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      // Preserve search input focus if typing on dashboard
+      const activeId = document.activeElement?.id;
+      const selStart = activeId === 'search-input' ? document.activeElement.selectionStart : null;
+
+      if (state.view === 'dashboard') app.innerHTML = renderDashboard();
+      else if (state.view === 'instructions') app.innerHTML = renderInstructions();
+      else if (state.view === 'exam') app.innerHTML = renderExamMode();
+      else if (state.view === 'results') app.innerHTML = renderResults();
+      else app.innerHTML = renderDashboard();
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      initResultsChart();
+
+      if (activeId === 'search-input') {
+        const input = document.getElementById('search-input');
+        if (input) {
+          input.focus();
+          if (selStart !== null) input.setSelectionRange(selStart, selStart);
+        }
+      }
+    }
+
+    // Delegated Click Handler
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      switch (action) {
+        case 'go-dashboard': goDashboard(); break;
+        case 'open-instructions': openInstructions(btn.dataset.testId); break;
+        case 'start-exam': startNewExam(btn.dataset.testId); break;
+        case 'resume-exam': resumeExam(); break;
+        case 'discard-attempt': discardActiveAttempt(); break;
+        case 'open-result': openResult(btn.dataset.resultId); break;
+        case 'filter-category':
+          state.filters.category = btn.dataset.category;
+          saveState();
+          render();
+          break;
+        case 'clear-search':
+          state.filters.search = '';
+          saveState();
+          render();
+          break;
+        case 'reset-filters':
+          state.filters = { search: '', category: 'All', difficulty: 'All' };
+          saveState();
+          render();
+          break;
+        case 'open-clear-history': openClearHistoryModal(); break;
+        case 'confirm-clear-history':
+          state.history = [];
+          state.lastResultId = null;
+          closeModal();
+          saveState();
+          showToast('Test history cleared.', 'info');
+          render();
+          break;
+        case 'select-option': selectOption(Number(btn.dataset.option)); break;
+        case 'clear-response': clearCurrentResponse(); break;
+        case 'mark-review-next': markForReviewAndNext(); break;
+        case 'prev-question':
+          if (state.activeAttempt) jumpToQuestion(state.activeAttempt.currentIndex - 1);
+          break;
+        case 'next-question':
+          if (state.activeAttempt) jumpToQuestion(state.activeAttempt.currentIndex + 1);
+          break;
+        case 'jump-question': jumpToQuestion(Number(btn.dataset.index)); break;
+        case 'open-submit': openSubmitModal(); break;
+        case 'confirm-submit': submitExam(false); break;
+        case 'close-modal': closeModal(); break;
+        case 'open-drawer': openDrawer(); break;
+        case 'close-drawer': closeDrawer(); break;
+        case 'filter-review':
+          state.reviewFilter = btn.dataset.filter;
+          render();
+          break;
+        case 'toggle-expand': {
+          const i = Number(btn.dataset.index);
+          state.expandedQuestions[i] = !state.expandedQuestions[i];
+          render();
+          break;
+        }
+        case 'expand-all': {
+          const test = getTestById(getResultById(state.lastResultId)?.testId);
+          if (test) test.questions.forEach((_, i) => state.expandedQuestions[i] = true);
+          render();
+          break;
+        }
+        case 'collapse-all':
+          state.expandedQuestions = {};
+          render();
+          break;
+      }
+    });
+
+    // Delegated Input / Change Handlers
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'search-input') {
+        state.filters.search = e.target.value;
+        saveState();
+        render();
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'difficulty-filter') {
+        state.filters.difficulty = e.target.value;
+        saveState();
+        render();
+      }
+    });
+
+    // Keyboard Shortcuts in Exam Mode
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'exam' || !state.activeAttempt) return;
+      const modalOpen = !document.getElementById('modal-root').classList.contains('hidden');
+      if (modalOpen) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+      const key = e.key.toLowerCase();
+      if (['a', '1'].includes(key)) selectOption(0);
+      else if (['b', '2'].includes(key)) selectOption(1);
+      else if (['c', '3'].includes(key)) selectOption(2);
+      else if (['d', '4'].includes(key)) selectOption(3);
+      else if (e.key === 'ArrowRight') jumpToQuestion(state.activeAttempt.currentIndex + 1);
+      else if (e.key === 'ArrowLeft') jumpToQuestion(state.activeAttempt.currentIndex - 1);
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    // Boot
+    render();
+    if (state.view === 'exam' && state.activeAttempt) {
+      startTimer();
+    }
+
+    // Register Service Worker for offline & installable PWA support
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
