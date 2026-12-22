@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mock Test</title>
   <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -1181,6 +1182,7 @@
     let state = loadPersistedState();
     let timerInterval = null;
     let donutChartInstance = null;
+    let deferredInstallPrompt = null;
 
     // =========================================================================
     // 3. UTILITIES & HELPERS
@@ -1706,9 +1708,14 @@
             </div>
 
             <div class="flex items-center gap-2.5">
+              <button data-action="install-pwa" class="${deferredInstallPrompt ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Install App</span>
+              </button>
               <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
                 <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-emerald-600"></i>
-                <span>Progress saved locally</span>
+                <span class="hidden sm:inline">Progress saved locally</span>
+                <span class="sm:hidden">Saved</span>
               </div>
             </div>
           </div>
@@ -2708,6 +2715,15 @@
 
       switch (action) {
         case 'go-dashboard': goDashboard(); break;
+        case 'install-pwa':
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(() => {
+              deferredInstallPrompt = null;
+              render();
+            });
+          }
+          break;
         case 'open-instructions': openInstructions(btn.dataset.testId); break;
         case 'start-exam': startNewExam(btn.dataset.testId); break;
         case 'resume-exam': resumeExam(); break;
@@ -2816,6 +2832,18 @@
       if (e.target.id === 'modal-root') closeModal();
     });
 
+    // PWA install prompt wiring
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (state.view !== 'exam') render();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('App installed successfully!', 'success');
+      if (state.view !== 'exam') render();
+    });
+
     // Boot
     render();
     if (state.view === 'exam' && state.activeAttempt) {
@@ -2825,7 +2853,9 @@
     // Register Service Worker for offline & installable PWA support
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
       });
     }
   </script>
