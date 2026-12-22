@@ -1,12 +1,12 @@
-const CACHE_NAME = 'mock-test-cache-v2';
+const CACHE_NAME = 'mock-test-cache-v3';
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-192-maskable.png',
-  './icons/icon-512-maskable.png'
+  '/ExamPrep/',
+  '/ExamPrep/index.html',
+  '/ExamPrep/manifest.webmanifest',
+  '/ExamPrep/icon-192.png',
+  '/ExamPrep/icon-512.png',
+  '/ExamPrep/icon-192-maskable.png',
+  '/ExamPrep/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,11 +39,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put('/ExamPrep/index.html', copy));
           }
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('/ExamPrep/index.html'))
     );
     return;
   }
