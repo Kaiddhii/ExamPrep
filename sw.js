@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mock-test-cache-v3';
+const CACHE_NAME = 'mock-test-cache-v12';
 const CORE_ASSETS = [
   '/ExamPrep/',
   '/ExamPrep/index.html',
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response('Offline', { status: 503, statusText: 'Service Unavailable' }));
     })
   );
 });
