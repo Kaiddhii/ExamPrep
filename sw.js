@@ -1,4 +1,4 @@
-const CACHE_NAME = 'examprep-v3';
+const CACHE_NAME = 'examprep-v6';
 const PRECACHE_URLS = [
   '/ExamPrep/',
   '/ExamPrep/index.html',
