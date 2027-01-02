@@ -1,10 +1,11 @@
 {
   "name": "Mock Test",
   "short_name": "Mock Test",
-  "description": "Timed MCQ mock tests for ETE and MAN (Units I\u2013V) with Grand Mock Tests, instant scoring, and step-by-step explanations.",
+  "description": "Offline-ready MCQ mock test practice app.",
   "start_url": "/ExamPrep/",
   "scope": "/ExamPrep/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f8fafc",
   "theme_color": "#4f46e5",
   "icons": [
@@ -12,13 +13,25 @@
       "src": "/ExamPrep/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/ExamPrep/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/ExamPrep/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/ExamPrep/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
