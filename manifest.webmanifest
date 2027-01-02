@@ -1,13 +1,14 @@
 {
   "name": "Mock Test",
   "short_name": "Mock Test",
-  "description": "Offline-ready MCQ mock test practice app.",
+  "description": "Offline timed MCQ mock test practice with score analytics and step-by-step explanations.",
+  "id": "/ExamPrep/",
   "start_url": "/ExamPrep/",
   "scope": "/ExamPrep/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f8fafc",
-  "theme_color": "#4f46e5",
+  "background_color": "#fdfbff",
+  "theme_color": "#0057ce",
   "icons": [
     {
       "src": "/ExamPrep/icon-192.png",

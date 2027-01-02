@@ -1,5 +1,5 @@
-const CACHE_NAME = 'examprep-v7';
-const PRECACHE_URLS = [
+const CACHE_NAME = 'examprep-v14';
+const PRECACHE_ASSETS = [
   '/ExamPrep/',
   '/ExamPrep/index.html',
   '/ExamPrep/manifest.webmanifest',
@@ -12,7 +12,7 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) => cache.addAll(PRECACHE_ASSETS))
       .then(() => self.skipWaiting())
   );
 });
@@ -30,12 +30,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations so updates land cleanly, with offline cache fallback
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  const isHtmlNav = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html') ||
+    url.pathname === '/ExamPrep/' ||
+    url.pathname.endsWith('/index.html');
+
+  if (isHtmlNav) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -45,12 +48,11 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('/ExamPrep/index.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match('/ExamPrep/index.html')))
     );
     return;
   }
 
-  // Cache-first for static PWA assets
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

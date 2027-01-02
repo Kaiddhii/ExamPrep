@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mock Test</title>
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#fdfbff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -14,7 +14,7 @@
   <style>
     /* Offline Preflight & Self-Contained Utility Styles (Zero CDN) */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
-    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; line-height: inherit; }
     h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
     p, pre, ul, ol { margin: 0; }
@@ -257,6 +257,7 @@
     .pl-10 { padding-left: 2.5rem; }
     .pl-14 { padding-left: 3.5rem; }
     .placeholder\:text-slate-400::placeholder { color: rgb(148, 163, 184); }
+    .pointer-events-auto { pointer-events: auto; }
     .pointer-events-none { pointer-events: none; }
     .pr-9 { padding-right: 2.25rem; }
     .pt-1 { padding-top: 0.25rem; }
@@ -303,6 +304,7 @@
     .rounded-xl { border-radius: 0.75rem; }
     .self-start { align-self: flex-start; }
     .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); }
     .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1); }
     .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
     .shrink-0 { flex-shrink: 0; }
@@ -458,26 +460,274 @@
     .cursor-pointer { cursor: pointer; }
     .trend-dot { transition: r 120ms ease, opacity 120ms ease; cursor: pointer; }
     .trend-dot:hover { opacity: 0.85; }
+    /* =====================================================================
+       MIHON MATERIAL DESIGN 3 THEME (Light & Dark Default Color Scheme)
+       ===================================================================== */
+    :root {
+      --md-primary: #0057ce;
+      --md-primary-hover: #0046a8;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #d8e2ff;
+      --md-on-primary-container: #001a41;
+      --md-secondary: #565e71;
+      --md-secondary-container: #dae2f9;
+      --md-on-secondary-container: #131c2b;
+      --md-surface: #fdfbff;
+      --md-surface-container-lowest: #ffffff;
+      --md-surface-container-low: #f4f4fa;
+      --md-surface-container: #eeeff7;
+      --md-surface-container-high: #e8e9f2;
+      --md-surface-container-highest: #e1e2ec;
+      --md-on-surface: #1b1b1f;
+      --md-on-surface-variant: #44464f;
+      --md-outline: #757780;
+      --md-outline-variant: #c5c6d0;
+      --md-success: #006e1c;
+      --md-success-container: #d7f5dc;
+      --md-on-success-container: #002204;
+      --md-error: #ba1a1a;
+      --md-error-container: #ffdad6;
+      --md-on-error-container: #410002;
+      --md-warning: #8c5000;
+      --md-warning-container: #ffddb3;
+      --md-on-warning-container: #2c1600;
+      --md-purple: #6750a4;
+      --md-purple-container: #eaddff;
+      --md-on-purple-container: #21005d;
+    }
+
+    html.dark {
+      --md-primary: #adc6ff;
+      --md-primary-hover: #c4d7ff;
+      --md-on-primary: #002e69;
+      --md-primary-container: #004494;
+      --md-on-primary-container: #d8e2ff;
+      --md-secondary: #bfc6dc;
+      --md-secondary-container: #3e4759;
+      --md-on-secondary-container: #dae2f9;
+      --md-surface: #1b1b1f;
+      --md-surface-container-lowest: #121216;
+      --md-surface-container-low: #1f1f24;
+      --md-surface-container: #22232a;
+      --md-surface-container-high: #2b2c34;
+      --md-surface-container-highest: #363740;
+      --md-on-surface: #e4e2e6;
+      --md-on-surface-variant: #c5c6d0;
+      --md-outline: #8f9099;
+      --md-outline-variant: #44464f;
+      --md-success: #7cda88;
+      --md-success-container: #12381c;
+      --md-on-success-container: #b7f3bc;
+      --md-error: #ffb4ab;
+      --md-error-container: #5c1215;
+      --md-on-error-container: #ffdad6;
+      --md-warning: #ffb960;
+      --md-warning-container: #492a00;
+      --md-on-warning-container: #ffddb3;
+      --md-purple: #d0bcff;
+      --md-purple-container: #4f378b;
+      --md-on-purple-container: #eaddff;
+    }
+
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--md-surface);
+      color: var(--md-on-surface);
       -webkit-font-smoothing: antialiased;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* M3 Surface & Text Mapping */
+    header {
+      background-color: var(--md-surface) !important;
+      border-color: var(--md-outline-variant) !important;
+      box-shadow: none !important;
+    }
+    .bg-white, .bg-white\/90 { background-color: var(--md-surface-container-low) !important; }
+    .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/70 { background-color: var(--md-surface-container) !important; }
+    .bg-slate-100, .bg-slate-100\/80 { background-color: var(--md-surface-container-high) !important; }
+    .bg-slate-200 { background-color: var(--md-surface-container-highest) !important; }
+    .bg-slate-900 { background-color: #2b2c34 !important; color: #e4e2e6 !important; }
+    html.dark .bg-slate-900 { background-color: #e4e2e6 !important; color: #1b1b1f !important; border-color: transparent !important; }
+
+    .text-slate-900, .text-slate-800 { color: var(--md-on-surface) !important; }
+    .text-slate-700, .text-slate-600 { color: var(--md-on-surface-variant) !important; }
+    .text-slate-500, .text-slate-400 { color: var(--md-outline) !important; }
+
+    .border-slate-100,
+    .border-slate-200,
+    .border-slate-200\/80,
+    .border-slate-200\/70,
+    .border-slate-300 { border-color: var(--md-outline-variant) !important; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--md-outline-variant) !important; }
+
+    .hover\:bg-slate-50:hover,
+    .hover\:bg-slate-50\/80:hover,
+    .hover\:bg-slate-50\/70:hover,
+    .hover\:bg-slate-100:hover,
+    .hover\:bg-slate-200:hover,
+    .hover\:bg-slate-200\/70:hover { background-color: var(--md-surface-container-high) !important; }
+    .hover\:border-indigo-200:hover,
+    .hover\:border-slate-300:hover { border-color: var(--md-primary) !important; }
+
+    /* M3 Primary (Mihon Cobalt / Periwinkle) */
+    .bg-indigo-600 {
+      background-color: var(--md-primary) !important;
+      color: var(--md-on-primary) !important;
+    }
+    .hover\:bg-indigo-700:hover { background-color: var(--md-primary-hover) !important; }
+    .bg-indigo-600.text-white, .bg-indigo-600 .text-white { color: var(--md-on-primary) !important; }
+    .bg-indigo-600 .text-indigo-100, .bg-indigo-600 .text-indigo-200 {
+      color: var(--md-on-primary) !important;
+      opacity: 0.85;
+    }
+    .bg-indigo-50, .bg-indigo-50\/70 { background-color: var(--md-primary-container) !important; }
+    .hover\:bg-indigo-100:hover { background-color: var(--md-secondary-container) !important; }
+    .border-indigo-600 { border-color: var(--md-primary) !important; }
+    .border-indigo-200, .border-indigo-200\/80 { border-color: var(--md-outline-variant) !important; }
+    .text-indigo-600, .text-indigo-500 { color: var(--md-primary) !important; }
+    .text-indigo-700, .text-indigo-900, .text-indigo-950 { color: var(--md-on-primary-container) !important; }
+    .hover\:text-indigo-800:hover { color: var(--md-primary) !important; }
+    .ring-indigo-600 { --tw-ring-color: var(--md-primary) !important; }
+    .ring-offset-2 { --tw-ring-offset-color: var(--md-surface-container-low) !important; }
+    .focus\:border-indigo-500:focus { border-color: var(--md-primary) !important; }
+    .focus\:ring-indigo-500\/25:focus, .focus\:ring-indigo-500\/30:focus { --tw-ring-color: rgba(0, 87, 206, 0.28) !important; }
+    html.dark .focus\:ring-indigo-500\/25:focus, html.dark .focus\:ring-indigo-500\/30:focus { --tw-ring-color: rgba(173, 198, 255, 0.3) !important; }
+
+    /* M3 Semantic Containers (Emerald / Rose / Amber / Orange / Purple / Teal / Sky) */
+    .bg-emerald-50, .bg-emerald-50\/70 { background-color: var(--md-success-container) !important; }
+    .border-emerald-100, .border-emerald-200, .border-emerald-200\/80, .border-emerald-200\/70 { border-color: transparent !important; }
+    .text-emerald-600, .text-emerald-500 { color: var(--md-success) !important; }
+    .text-emerald-700, .text-emerald-800, .text-emerald-950 { color: var(--md-on-success-container) !important; }
+    .ring-emerald-200 { --tw-ring-color: transparent !important; }
+
+    .bg-rose-50, .bg-rose-50\/70 { background-color: var(--md-error-container) !important; }
+    .border-rose-100, .border-rose-200, .border-rose-200\/80 { border-color: transparent !important; }
+    .text-rose-600, .text-rose-700, .text-rose-800, .text-rose-950 { color: var(--md-on-error-container) !important; }
+    .ring-rose-200 { --tw-ring-color: transparent !important; }
+
+    .bg-amber-50, .bg-orange-50 { background-color: var(--md-warning-container) !important; }
+    .border-amber-200\/70, .border-amber-200\/80, .border-orange-200\/80 { border-color: transparent !important; }
+    .text-amber-600, .text-amber-500 { color: var(--md-warning) !important; }
+    .text-amber-700, .text-amber-800, .text-orange-700, .text-orange-800 { color: var(--md-on-warning-container) !important; }
+    .ring-amber-200 { --tw-ring-color: transparent !important; }
+
+    .bg-purple-50 { background-color: var(--md-purple-container) !important; }
+    .border-purple-200 { border-color: transparent !important; }
+    .text-purple-700, .text-purple-800 { color: var(--md-on-purple-container) !important; }
+    .bg-purple-600 { background-color: var(--md-purple) !important; color: var(--md-on-primary) !important; }
+    .border-purple-600, .border-purple-500 { border-color: var(--md-purple) !important; }
+
+    .bg-teal-50, .bg-sky-50, .bg-violet-50 { background-color: var(--md-secondary-container) !important; }
+    .border-teal-200\/80, .border-sky-200\/80, .border-violet-200\/80 { border-color: transparent !important; }
+    .text-teal-700, .text-sky-700, .text-violet-700 { color: var(--md-on-secondary-container) !important; }
+
+    /* M3 Pill Buttons & Inputs */
+    button[data-action="open-instructions"],
+    button[data-action="start-exam"],
+    button[data-action="start-grand-mock"],
+    button[data-action="start-man-grand-mock"],
+    button[data-action="resume-exam"],
+    button[data-action="submit-expired"],
+    button[data-action="open-submit"],
+    button[data-action="confirm-submit"],
+    button[data-action="next-question"],
+    button[data-action="prev-question"],
+    button[data-action="install-pwa"] {
+      border-radius: 9999px !important;
+    }
+
+    #search-input {
+      border-radius: 9999px !important;
+      background-color: var(--md-surface-container-high) !important;
+      border-color: transparent !important;
+      color: var(--md-on-surface) !important;
+      box-shadow: none !important;
+    }
+    #search-input:focus {
+      background-color: var(--md-surface-container-highest) !important;
+      border-color: var(--md-primary) !important;
+    }
+    #search-input::placeholder { color: var(--md-on-surface-variant) !important; opacity: 0.75; }
+
+    select {
+      border-radius: 9999px !important;
+      background-color: var(--md-surface-container-high) !important;
+      border-color: transparent !important;
+      color: var(--md-on-surface) !important;
+      box-shadow: none !important;
+    }
+
+    /* M3 Dialogs */
+    #modal-root > div {
+      border-radius: 1.75rem !important;
+      background-color: var(--md-surface-container-high) !important;
+      border-color: var(--md-outline-variant) !important;
+    }
+    #mobile-drawer {
+      background-color: var(--md-surface-container-low) !important;
+    }
+
+    /* Mihon Grand Mock Banners (Tonal M3 Cobalt & Teal) */
+    .grand-mock-card {
+      background: linear-gradient(135deg, #0057ce 0%, #004494 60%, #002e69 100%) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+    .grand-mock-card-man {
+      background: linear-gradient(135deg, #006874 0%, #004f58 60%, #00363d 100%) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+    html.dark .grand-mock-card {
+      background: linear-gradient(135deg, #004494 0%, #002e69 65%, #16233d 100%) !important;
+      border-color: rgba(173, 198, 255, 0.25) !important;
+    }
+    html.dark .grand-mock-card-man {
+      background: linear-gradient(135deg, #004f58 0%, #00363d 65%, #142b30 100%) !important;
+      border-color: rgba(151, 240, 255, 0.25) !important;
+    }
+    .cta-light {
+      background-color: #d8e2ff !important;
+      color: #001a41 !important;
+      box-shadow: none !important;
+    }
+    .cta-light:hover {
+      background-color: #ffffff !important;
+      color: #002e69 !important;
+    }
+    html.dark .cta-light {
+      background-color: #adc6ff !important;
+      color: #002e69 !important;
+    }
+    html.dark .cta-light:hover {
+      background-color: #d8e2ff !important;
+      color: #001a41 !important;
+    }
+
+    /* Option Cards (M3 Tonal Selection) */
     .option-card {
-      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+      background-color: var(--md-surface-container-low) !important;
+      border-color: var(--md-outline-variant) !important;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
     }
     .option-card:hover:not(.is-selected) {
-      border-color: #a5b4fc;
-      background-color: #f8faff;
+      border-color: var(--md-primary) !important;
+      background-color: var(--md-surface-container) !important;
     }
-    .option-card:active {
-      transform: scale(0.996);
+    .option-card.is-selected {
+      background-color: var(--md-primary-container) !important;
+      border-color: var(--md-primary) !important;
+      box-shadow: none !important;
     }
+    .option-card.is-selected .text-indigo-950 { color: var(--md-on-primary-container) !important; }
+    .option-card:active { transform: scale(0.996); }
+
     .code-block {
-      background: #0f172a;
-      color: #e2e8f0;
+      background: #121216;
+      color: #e4e2e6;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.85rem;
       line-height: 1.6;
@@ -490,11 +740,11 @@
     .inline-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.88em;
-      background: #f1f5f9;
-      color: #334155;
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
       padding: 0.12rem 0.4rem;
       border-radius: 0.375rem;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--md-outline-variant);
     }
     .math-expr {
       font-family: Georgia, Cambria, "Times New Roman", serif;
@@ -502,149 +752,24 @@
       letter-spacing: 0.01em;
     }
     .palette-btn {
-      transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+      transition: transform 120ms ease, background-color 120ms ease;
     }
-    .palette-btn:hover {
-      transform: translateY(-1px);
-    }
+    .palette-btn:hover { transform: translateY(-1px); }
     @keyframes timerPulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.72; }
     }
-    .timer-urgent {
-      animation: timerPulse 1.4s ease-in-out infinite;
-    }
-    .accordion-content {
-      transition: max-height 240ms ease, opacity 200ms ease;
-    }
+    .timer-urgent { animation: timerPulse 1.4s ease-in-out infinite; }
+    .shadow-sm, .shadow-md { box-shadow: none !important; }
+
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-      /* Dark Mode Overrides (class-based on <html>) */
-    html.dark body {
-      background-color: #0b1120;
-      color: #f1f5f9;
-    }
-    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
-    html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    html.dark .bg-white,
-    html.dark .bg-white\/90 { background-color: #131c31 !important; }
-    html.dark .bg-slate-50,
-    html.dark .bg-slate-50\/80,
-    html.dark .bg-slate-50\/70 { background-color: #0f172a !important; }
-    html.dark .bg-slate-100,
-    html.dark .bg-slate-100\/80,
-    html.dark .bg-slate-200 { background-color: #1e293b !important; }
-    html.dark .text-slate-900 { color: #f8fafc !important; }
-    html.dark .text-slate-800 { color: #e2e8f0 !important; }
-    html.dark .text-slate-700 { color: #cbd5e1 !important; }
-    html.dark .text-slate-600 { color: #94a3b8 !important; }
-    html.dark .text-slate-500 { color: #94a3b8 !important; }
-    html.dark .text-slate-400 { color: #64748b !important; }
-    html.dark .border-slate-100,
-    html.dark .border-slate-200,
-    html.dark .border-slate-200\/80,
-    html.dark .border-slate-200\/70,
-    html.dark .border-slate-300 { border-color: #243044 !important; }
-    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
-    html.dark .hover\:bg-slate-50:hover,
-    html.dark .hover\:bg-slate-50\/80:hover,
-    html.dark .hover\:bg-slate-50\/70:hover,
-    html.dark .hover\:bg-slate-100:hover,
-    html.dark .hover\:bg-slate-200:hover,
-    html.dark .hover\:bg-slate-200\/70:hover { background-color: #1e293b !important; }
-    html.dark .inline-code { background: #1e293b; color: #e2e8f0; border-color: #334155; }
-    html.dark .option-card:hover:not(.is-selected) {
-      border-color: #6366f1 !important;
-      background-color: #17233b !important;
-    }
-    html.dark .option-card.is-selected {
-      background-color: rgba(79, 70, 229, 0.22) !important;
-      border-color: #818cf8 !important;
-    }
-    html.dark .option-card.is-selected .text-indigo-950 { color: #e0e7ff !important; }
-    html.dark .bg-indigo-50,
-    html.dark .bg-indigo-50\/70 { background-color: rgba(79, 70, 229, 0.16) !important; }
-    html.dark .border-indigo-200,
-    html.dark .border-indigo-200\/80 { border-color: rgba(99, 102, 241, 0.4) !important; }
-    html.dark .text-indigo-700,
-    html.dark .text-indigo-600 { color: #a5b4fc !important; }
-    html.dark .text-indigo-900 { color: #e0e7ff !important; }
-    html.dark .bg-emerald-50,
-    html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.14) !important; }
-    html.dark .border-emerald-100,
-    html.dark .border-emerald-200,
-    html.dark .border-emerald-200\/80,
-    html.dark .border-emerald-200\/70 { border-color: rgba(16, 185, 129, 0.35) !important; }
-    html.dark .text-emerald-700,
-    html.dark .text-emerald-800 { color: #6ee7b7 !important; }
-    html.dark .text-emerald-950 { color: #d1fae5 !important; }
-    html.dark .bg-rose-50,
-    html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.14) !important; }
-    html.dark .border-rose-100,
-    html.dark .border-rose-200,
-    html.dark .border-rose-200\/80 { border-color: rgba(244, 63, 94, 0.35) !important; }
-    html.dark .text-rose-700,
-    html.dark .text-rose-800,
-    html.dark .text-rose-600 { color: #fda4af !important; }
-    html.dark .text-rose-950 { color: #ffe4e6 !important; }
-    html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
-    html.dark .border-amber-200\/70,
-    html.dark .border-amber-200\/80 { border-color: rgba(245, 158, 11, 0.35) !important; }
-    html.dark .hover\:bg-indigo-100:hover { background-color: rgba(79, 70, 229, 0.28) !important; }
-    html.dark .hover\:bg-emerald-100:hover { background-color: rgba(16, 185, 129, 0.24) !important; }
-    html.dark .hover\:bg-purple-100:hover { background-color: rgba(147, 51, 234, 0.26) !important; }
-    html.dark .ring-offset-2 { --tw-ring-offset-color: #131c31 !important; }
-    html.dark .text-amber-700,
-    html.dark .text-amber-800 { color: #fcd34d !important; }
-    html.dark .bg-orange-50 { background-color: rgba(249, 115, 22, 0.14) !important; }
-    html.dark .border-orange-200\/80 { border-color: rgba(249, 115, 22, 0.35) !important; }
-    html.dark .text-orange-700,
-    html.dark .text-orange-800 { color: #fdba74 !important; }
-    html.dark .bg-purple-50 { background-color: rgba(147, 51, 234, 0.16) !important; }
-    html.dark .border-purple-200 { border-color: rgba(168, 85, 247, 0.38) !important; }
-    html.dark .text-purple-700,
-    html.dark .text-purple-800 { color: #d8b4fe !important; }
-    html.dark .bg-teal-50 { background-color: rgba(20, 184, 166, 0.15) !important; }
-    html.dark .border-teal-200\/80 { border-color: rgba(20, 184, 166, 0.35) !important; }
-    html.dark .text-teal-700 { color: #5eead4 !important; }
-    html.dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.15) !important; }
-    html.dark .border-sky-200\/80 { border-color: rgba(14, 165, 233, 0.35) !important; }
-    html.dark .text-sky-700 { color: #7dd3fc !important; }
-    html.dark .bg-violet-50 { background-color: rgba(139, 92, 246, 0.15) !important; }
-    html.dark .border-violet-200\/80 { border-color: rgba(139, 92, 246, 0.35) !important; }
-    html.dark .text-violet-700 { color: #c4b5fd !important; }
-    html.dark input,
-    html.dark select {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-      border-color: #334155 !important;
-    }
-    html.dark input::placeholder { color: #64748b !important; }
-    html.dark .grand-mock-card {
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f172a 100%) !important;
-      border-color: rgba(129, 140, 248, 0.35) !important;
-    }
-    html.dark .grand-mock-card-man {
-      background: linear-gradient(135deg, #0c4a6e 0%, #115e59 55%, #0f172a 100%) !important;
-      border-color: rgba(56, 189, 248, 0.35) !important;
-    }
-    html.dark .cta-light {
-      background-color: #ffffff !important;
-      color: #3730a3 !important;
-    }
-    html.dark .cta-light:hover {
-      background-color: #e0e7ff !important;
-      color: #312e81 !important;
-    }
-    html.dark .text-indigo-950 { color: #e0e7ff !important; }
-    html.dark .ring-emerald-200 { --tw-ring-color: rgba(16, 185, 129, 0.4) !important; }
-    html.dark .ring-amber-200 { --tw-ring-color: rgba(245, 158, 11, 0.4) !important; }
-    html.dark .ring-rose-200 { --tw-ring-color: rgba(244, 63, 94, 0.4) !important; }
+    ::-webkit-scrollbar-thumb { background: var(--md-outline-variant); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--md-outline); }
+
     button:focus-visible, input:focus-visible, select:focus-visible {
-      outline: 2px solid #6366f1;
+      outline: 2px solid var(--md-primary);
       outline-offset: 2px;
     }
   </style>
@@ -12757,6 +12882,7 @@
       'code-2': '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
       'cpu': '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
       'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+      'fast-forward': '<polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/>',
       'flag': '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
       'flag-off': '<path d="M8 2c3 0 5 2 8 2s4-1 4-1v11"/><path d="M4 22V4"/><path d="M4 15s1-1 4-1 5 2 8 2"/><line x1="2" x2="22" y1="2" y2="22"/>',
       'flame': '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -12782,8 +12908,7 @@
       'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
       'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
       'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
-      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-      'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
     };
 
     function renderIcons() {
@@ -12828,16 +12953,6 @@
       return copy;
     }
 
-    function shuffleQuestionOptions(q) {
-      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
-      const shuffled = shuffleArray(indexed);
-      return {
-        ...q,
-        options: shuffled.map(item => item.text),
-        correctIndex: shuffled.findIndex(item => item.isCorrect)
-      };
-    }
-
     let _questionByIdCache = null;
     function getQuestionByIdMap() {
       if (_questionByIdCache) return _questionByIdCache;
@@ -12868,12 +12983,6 @@
         });
       });
       return pool;
-    }
-
-    function getTotalMcqCount(category = null) {
-      return MOCK_TESTS
-        .filter(t => !category || t.category === category)
-        .reduce((sum, t) => sum + t.questions.length, 0);
     }
 
     function getUniqueMcqCount(category = null) {
@@ -12995,7 +13104,7 @@
     function applyTheme() {
       document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#0b1120' : '#4f46e5');
+      if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#1b1b1f' : '#fdfbff');
     }
 
     function toggleDarkMode() {
@@ -13083,7 +13192,7 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const colors = {
-        info: 'bg-slate-900 text-white',
+        info: 'bg-slate-900 text-white border border-slate-700',
         success: 'bg-emerald-600 text-white',
         warning: 'bg-amber-600 text-white',
         danger: 'bg-rose-600 text-white'
@@ -13172,6 +13281,7 @@
     }
 
     function updateTimerDisplay() {
+      if (state.activeAttempt && state.activeAttempt.isPaused) return;
       const rem = state.activeAttempt ? state.activeAttempt.remainingSeconds : 0;
       const isUrgent = rem < 300; // under 5 minutes
       const timerEl = document.getElementById('exam-timer');
@@ -13201,7 +13311,7 @@
     }
 
     function startNewExam(testId, force = false) {
-      if (!force && state.activeAttempt && state.activeAttempt.testId !== testId && Object.keys(state.activeAttempt.answers || {}).length > 0) {
+      if (!force && state.activeAttempt && Object.keys(state.activeAttempt.answers || {}).length > 0) {
         openDiscardModal(testId);
         return;
       }
@@ -13349,7 +13459,8 @@
     }
 
     function clearCurrentResponse() {
-      if (!state.activeAttempt) return;
+      if (!state.activeAttempt || state.activeAttempt.isPaused) return;
+      clearAutoAdvance();
       const idx = state.activeAttempt.currentIndex;
       delete state.activeAttempt.answers[idx];
       saveState();
@@ -13358,7 +13469,8 @@
 
     function markForReviewAndNext() {
       const test = getActiveTest(state.activeAttempt);
-      if (!test) return;
+      if (!test || state.activeAttempt.isPaused) return;
+      clearAutoAdvance();
       const idx = state.activeAttempt.currentIndex;
       const wasMarked = Boolean(state.activeAttempt.markedForReview[idx]);
       state.activeAttempt.visited[idx] = true;
@@ -13476,6 +13588,7 @@
     }
 
     function goDashboard() {
+      clearAutoAdvance();
       state.view = 'dashboard';
       state.selectedTestId = null;
       stopTimer();
@@ -13493,6 +13606,7 @@
       const attempt = state.activeAttempt;
       const test = getActiveTest(attempt);
       if (!attempt || !test) return;
+      clearAutoAdvance();
       closeDrawer();
 
       const counts = getStatusCounts(test, attempt);
@@ -13558,6 +13672,9 @@
       `;
       root.classList.remove('hidden');
       root.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      const dlg = root.querySelector('[role="dialog"]');
+      if (dlg) { dlg.setAttribute('tabindex', '-1'); dlg.focus(); }
       renderIcons();
     }
 
@@ -13592,6 +13709,9 @@
       `;
       root.classList.remove('hidden');
       root.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      const dlg = root.querySelector('[role="dialog"]');
+      if (dlg) { dlg.setAttribute('tabindex', '-1'); dlg.focus(); }
       renderIcons();
     }
 
@@ -13614,6 +13734,9 @@
       `;
       root.classList.remove('hidden');
       root.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      const dlg = root.querySelector('[role="dialog"]');
+      if (dlg) { dlg.setAttribute('tabindex', '-1'); dlg.focus(); }
       renderIcons();
     }
 
@@ -13622,17 +13745,21 @@
       root.classList.add('hidden');
       root.classList.remove('flex');
       root.innerHTML = '';
+      const drawer = document.getElementById('mobile-drawer');
+      if (!drawer || drawer.classList.contains('translate-x-full')) {
+        document.body.style.overflow = '';
+      }
     }
 
     function openDrawer() {
       const test = getActiveTest(state.activeAttempt);
-      if (!test) return;
+      if (!test || state.activeAttempt.isPaused) return;
       const drawer = document.getElementById('mobile-drawer');
       const backdrop = document.getElementById('drawer-backdrop');
       drawer.innerHTML = `
-        <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
-          <span class="font-bold text-slate-900 text-sm">Question Palette</span>
-          <button data-action="close-drawer" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close palette">
+        <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(test.title)}</span>
+          <button data-action="close-drawer" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 shrink-0" aria-label="Close palette">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -13647,6 +13774,7 @@
       `;
       backdrop.classList.remove('hidden');
       drawer.classList.remove('translate-x-full');
+      document.body.style.overflow = 'hidden';
       renderIcons();
     }
 
@@ -13655,6 +13783,10 @@
       const backdrop = document.getElementById('drawer-backdrop');
       if (drawer) drawer.classList.add('translate-x-full');
       if (backdrop) backdrop.classList.add('hidden');
+      const modalRoot = document.getElementById('modal-root');
+      if (!modalRoot || modalRoot.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
     }
 
     // =========================================================================
@@ -13730,17 +13862,18 @@
       const latestPct = ordered[ordered.length - 1].percentage;
       const delta = Math.round((latestPct - firstPct) * 10) / 10;
       const avgPct = Math.round((ordered.reduce((s, x) => s + x.percentage, 0) / count) * 10) / 10;
-      const gridColor = state.darkMode ? '#243044' : '#e2e8f0';
-      const axisText = state.darkMode ? '#94a3b8' : '#64748b';
-      const strokeColor = state.darkMode ? '#818cf8' : '#4f46e5';
-      const dotStroke = state.darkMode ? '#131c31' : '#ffffff';
+      const gridColor = state.darkMode ? '#44464f' : '#c5c6d0';
+      const axisText = state.darkMode ? '#c5c6d0' : '#44464f';
+      const strokeColor = state.darkMode ? '#adc6ff' : '#0057ce';
+      const dotStroke = state.darkMode ? '#1f1f24' : '#f4f4fa';
       const showAllDots = count <= 40;
 
       const dotsHtml = pts.map((p, idx) => {
         if (!showAllDots && idx !== 0 && idx !== count - 1 && idx % Math.ceil(count / 25) !== 0) return '';
         const dateStr = new Date(p.item.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         const fill = p.item.percentage >= 70 ? '#10b981' : p.item.percentage >= 40 ? '#f59e0b' : '#f43f5e';
-        return `<circle class="trend-dot" data-action="open-result" data-result-id="${p.item.id}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${count > 25 ? 3.5 : 4.5}" fill="${fill}" stroke="${dotStroke}" stroke-width="1.75"><title>${escapeHtml(p.item.testTitle)} — ${p.item.percentage}% (${dateStr})</title></circle>`;
+        const tip = `${escapeHtml(p.item.testTitle)} — ${p.item.percentage}% (${dateStr})`;
+        return `<g class="trend-dot" data-action="open-result" data-result-id="${p.item.id}" role="button" aria-label="${tip}"><title>${tip}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="transparent"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${count > 25 ? 3.5 : 4.5}" fill="${fill}" stroke="${dotStroke}" stroke-width="1.75"/></g>`;
       }).join('');
 
       const deltaBadge = delta > 0
@@ -13879,8 +14012,8 @@
                 <button data-action="discard-attempt" class="px-3.5 py-2 rounded-xl text-sm font-medium text-indigo-100 hover:text-white hover:bg-white/10 transition">
                   Discard
                 </button>
-                <button data-action="resume-exam" class="cta-light px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm inline-flex items-center gap-1.5">
-                  <span>Resume Test</span>
+                <button data-action="${state.activeAttempt.remainingSeconds > 0 ? 'resume-exam' : 'submit-expired'}" class="cta-light px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm inline-flex items-center gap-1.5">
+                  <span>${state.activeAttempt.remainingSeconds > 0 ? 'Resume Test' : 'Submit Expired Test'}</span>
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -14169,7 +14302,7 @@
 
     function renderInstructions() {
       const test = getTestById(state.selectedTestId);
-      if (!test) return renderDashboard();
+      if (!test) { state.view = 'dashboard'; return renderDashboard(); }
       const maxScore = test.questions.length * test.marksCorrect;
       const hasSameInProgress = state.activeAttempt && state.activeAttempt.testId === test.id;
 
@@ -14334,7 +14467,8 @@
                   <button
                     data-action="jump-question"
                     data-index="${idx}"
-                    class="palette-btn h-10 rounded-lg font-bold text-sm tabular-nums relative flex items-center justify-center ${cls} ${ring}"
+                    ${attempt.isPaused ? 'disabled' : ''}
+                    class="palette-btn h-10 rounded-lg font-bold text-sm tabular-nums relative flex items-center justify-center disabled:opacity-45 disabled:pointer-events-none ${cls} ${ring}"
                     aria-label="Question ${idx + 1}"
                     ${isCurrent ? 'aria-current="step"' : ''}
                   >
@@ -14352,7 +14486,7 @@
     function renderExamMode() {
       const attempt = state.activeAttempt;
       const test = getActiveTest(attempt);
-      if (!attempt || !test) return renderDashboard();
+      if (!attempt || !test) { state.view = 'dashboard'; return renderDashboard(); }
 
       const idx = attempt.currentIndex;
       const q = test.questions[idx];
@@ -14361,32 +14495,34 @@
       const isUrgent = attempt.remainingSeconds < 300;
       const counts = getStatusCounts(test, attempt);
       const answeredTotal = counts.answered + counts.answeredMarked;
-      const labels = ['A', 'B', 'C', 'D'];
-
       return `
         <!-- Distraction-Free Sticky Exam Header -->
         <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="min-w-0">
-                <h1 class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(test.title)}</h1>
-                <div class="text-[11px] font-medium text-slate-500 tabular-nums hidden sm:block">
-                  ${answeredTotal}/${test.questions.length} answered &bull; ${escapeHtml(test.category)}
-                </div>
-              </div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div id="exam-timer-box" class="${attempt.isPaused
+              ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-amber-50 text-amber-700 border border-amber-200/80'
+              : isUrgent
+                ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-rose-50 text-rose-600 border border-rose-200 timer-urgent'
+                : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-slate-100 text-slate-800 border border-slate-200'
+            }">
+              <i data-lucide="${attempt.isPaused ? 'pause' : 'clock'}" class="w-4 h-4"></i>
+              <span id="exam-timer">${formatTime(attempt.remainingSeconds)}</span>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <div id="exam-timer-box" class="${attempt.isPaused
-                ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-amber-50 text-amber-700 border border-amber-200/80'
-                : isUrgent
-                  ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-rose-50 text-rose-600 border border-rose-200 timer-urgent'
-                  : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-sm font-semibold tabular-nums bg-slate-100 text-slate-800 border border-slate-200'
-              }">
-                <i data-lucide="${attempt.isPaused ? 'pause' : 'clock'}" class="w-4 h-4"></i>
-                <span id="exam-timer">${formatTime(attempt.remainingSeconds)}</span>
-              </div>
-
+              <button
+                data-action="toggle-auto-advance"
+                aria-pressed="${state.autoAdvance ? 'true' : 'false'}"
+                aria-label="Auto-Next: ${state.autoAdvance ? 'On' : 'Off'}"
+                title="Auto-Next: ${state.autoAdvance ? 'On' : 'Off'}"
+                class="p-2 rounded-lg border transition ${
+                  state.autoAdvance
+                    ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                }"
+              >
+                <i data-lucide="fast-forward" class="w-4 h-4"></i>
+              </button>
               <button
                 data-action="${attempt.isPaused ? 'resume-exam' : 'pause-exam'}"
                 class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition"
@@ -14411,12 +14547,8 @@
               >
                 <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
               </button>
-              <button data-action="open-drawer" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Open question palette">
+              <button data-action="open-drawer" ${attempt.isPaused ? 'disabled' : ''} class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-45 disabled:pointer-events-none" aria-label="Open question palette">
                 <i data-lucide="layout-grid" class="w-4 h-4"></i>
-              </button>
-
-              <button data-action="open-submit" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                Submit Test
               </button>
             </div>
           </div>
@@ -14505,7 +14637,7 @@
                             ? 'bg-indigo-600 text-white'
                             : 'bg-slate-100 text-slate-600 border border-slate-200'
                         }">
-                          ${labels[optIdx]}
+                          ${String.fromCharCode(65 + optIdx)}
                         </span>
                         <span class="text-sm sm:text-base font-medium ${isSelected ? 'text-indigo-950' : 'text-slate-800'} flex-1">
                           ${escapeHtml(opt)}
@@ -14544,25 +14676,12 @@
                     <i data-lucide="${isMarked ? 'flag-off' : 'flag'}" class="w-3.5 h-3.5"></i>
                     <span>${isMarked ? 'Unmark Review' : 'Mark for Review & Next'}</span>
                   </button>
-                  <button
-                    data-action="toggle-auto-advance"
-                    aria-pressed="${state.autoAdvance ? 'true' : 'false'}"
-                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition inline-flex items-center gap-1.5 ${
-                      state.autoAdvance
-                        ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-                    }"
-                    title="Automatically move to the next question after selecting an option"
-                  >
-                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                    <span>Auto-Next: ${state.autoAdvance ? 'On' : 'Off'}</span>
-                  </button>
                 </div>
 
                 <div class="flex items-center gap-2">
                   <button
                     data-action="prev-question"
-                    ${idx === 0 ? 'disabled' : ''}
+                    ${attempt.isPaused || idx === 0 ? 'disabled' : ''}
                     class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition inline-flex items-center gap-1"
                   >
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -14572,7 +14691,8 @@
                   ${idx < test.questions.length - 1 ? `
                     <button
                       data-action="next-question"
-                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition inline-flex items-center gap-1"
+                      ${attempt.isPaused ? 'disabled' : ''}
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:opacity-45 disabled:pointer-events-none transition inline-flex items-center gap-1"
                     >
                       Next
                       <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -14594,9 +14714,9 @@
           <!-- Desktop Question Palette Sidebar -->
           <aside class="hidden lg:flex lg:flex-col w-80 shrink-0">
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sticky top-24">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-slate-900 text-sm">Question Palette</h3>
-                <span class="text-xs font-semibold text-slate-500 tabular-nums">${answeredTotal}/${test.questions.length} Done</span>
+              <div class="flex items-start justify-between gap-2 mb-4">
+                <h3 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(test.title)}</h3>
+                <span class="text-xs font-semibold text-slate-500 tabular-nums shrink-0">${answeredTotal}/${test.questions.length} Done</span>
               </div>
               ${renderPaletteInner(test, attempt)}
               <button data-action="open-submit" class="mt-5 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
@@ -14611,9 +14731,8 @@
     function renderResults() {
       const result = getResultById(state.lastResultId);
       const test = result ? getResultTest(result) : null;
-      if (!result || !test) return renderDashboard();
+      if (!result || !test) { state.view = 'dashboard'; return renderDashboard(); }
 
-      const labels = ['A', 'B', 'C', 'D'];
       const topicEntries = Object.entries(result.topicStats || {}).sort((a, b) => {
         const pctA = a[1].total ? a[1].correct / a[1].total : 0;
         const pctB = b[1].total ? b[1].correct / b[1].total : 0;
@@ -14834,7 +14953,7 @@
                                   isCorrect ? 'bg-emerald-600 text-white' :
                                   isUserPick ? 'bg-rose-600 text-white' :
                                   'bg-slate-100 text-slate-600'
-                                }">${labels[optIdx]}</span>
+                                }">${String.fromCharCode(65 + optIdx)}</span>
                                 <span class="flex-1 min-w-[160px]">${escapeHtml(opt)}</span>
                                 ${icon}
                               </div>
@@ -14887,9 +15006,9 @@
         return `<circle cx="88" cy="88" r="${radius}" fill="none" stroke="${seg.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${strokeDashoffset.toFixed(2)}" transform="rotate(-90 88 88)"><title>${seg.label}: ${seg.value} (${pct}%)</title></circle>`;
       }).join('');
 
-      const trackColor = state.darkMode ? '#1e293b' : '#f1f5f9';
-      const labelColor = state.darkMode ? '#cbd5e1' : '#334155';
-      const subColor = state.darkMode ? '#94a3b8' : '#64748b';
+      const trackColor = state.darkMode ? '#2b2c34' : '#e8e9f2';
+      const labelColor = state.darkMode ? '#e4e2e6' : '#1b1b1f';
+      const subColor = state.darkMode ? '#c5c6d0' : '#44464f';
 
       canvas.parentElement.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center">
@@ -14921,6 +15040,7 @@
       // Preserve search input focus if typing on dashboard
       const activeId = document.activeElement?.id;
       const selStart = activeId === 'search-input' ? document.activeElement.selectionStart : null;
+      const selEnd = activeId === 'search-input' ? document.activeElement.selectionEnd : null;
 
       if (state.view === 'dashboard') app.innerHTML = renderDashboard();
       else if (state.view === 'instructions') app.innerHTML = renderInstructions();
@@ -14935,7 +15055,7 @@
         const input = document.getElementById('search-input');
         if (input) {
           input.focus();
-          if (selStart !== null) input.setSelectionRange(selStart, selStart);
+          if (selStart !== null) input.setSelectionRange(selStart, selEnd !== null ? selEnd : selStart);
         }
       }
     }
@@ -14963,6 +15083,7 @@
         case 'open-instructions': openInstructions(btn.dataset.testId); break;
         case 'start-exam': startNewExam(btn.dataset.testId); break;
         case 'resume-exam': resumeExam(); break;
+        case 'submit-expired': submitExam(true); break;
         case 'pause-exam': pauseExam(); break;
         case 'save-exit-exam': saveAndExitExam(); break;
         case 'toggle-auto-advance': toggleAutoAdvance(); break;
@@ -15051,11 +15172,13 @@
     });
 
     // Delegated Input / Change Handlers
+    let searchSaveTimer = null;
     document.addEventListener('input', (e) => {
       if (e.target.id === 'search-input') {
         state.filters.search = e.target.value;
-        saveState();
         render();
+        clearTimeout(searchSaveTimer);
+        searchSaveTimer = setTimeout(() => saveState(), 250);
       }
     });
 
@@ -15102,6 +15225,14 @@
           submitExam(true);
         }
       }
+    });
+
+    // Persist active timer state cleanly when leaving/closing page
+    window.addEventListener('pagehide', () => {
+      if (state.activeAttempt && !state.activeAttempt.isPaused) {
+        syncRemainingTime();
+      }
+      saveState();
     });
 
     // Close modal on backdrop click
