@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mock Test</title>
-  <meta name="theme-color" content="#fdfbff" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -458,8 +458,6 @@
 
     .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
     .cursor-pointer { cursor: pointer; }
-    .trend-dot { transition: r 120ms ease, opacity 120ms ease; cursor: pointer; }
-    .trend-dot:hover { opacity: 0.85; }
     /* =====================================================================
        MIHON MATERIAL DESIGN 3 THEME (Light & Dark Default Color Scheme)
        ===================================================================== */
@@ -472,12 +470,12 @@
       --md-secondary: #565e71;
       --md-secondary-container: #dae2f9;
       --md-on-secondary-container: #131c2b;
-      --md-surface: #fdfbff;
+      --md-surface: #ffffff;
       --md-surface-container-lowest: #ffffff;
-      --md-surface-container-low: #f4f4fa;
-      --md-surface-container: #eeeff7;
-      --md-surface-container-high: #e8e9f2;
-      --md-surface-container-highest: #e1e2ec;
+      --md-surface-container-low: #ffffff;
+      --md-surface-container: #ffffff;
+      --md-surface-container-high: #ffffff;
+      --md-surface-container-highest: #ffffff;
       --md-on-surface: #1b1b1f;
       --md-on-surface-variant: #44464f;
       --md-outline: #757780;
@@ -566,7 +564,15 @@
     .hover\:bg-slate-50\/70:hover,
     .hover\:bg-slate-100:hover,
     .hover\:bg-slate-200:hover,
-    .hover\:bg-slate-200\/70:hover { background-color: var(--md-surface-container-high) !important; }
+    .hover\:bg-slate-200\/70:hover { background-color: rgba(0, 87, 206, 0.06) !important; }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50\/80:hover,
+    html.dark .hover\:bg-slate-50\/70:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-200\/70:hover { background-color: var(--md-surface-container-high) !important; }
+    .progress-track { background-color: #e8eef7 !important; }
+    html.dark .progress-track { background-color: var(--md-surface-container-highest) !important; }
     .hover\:border-indigo-200:hover,
     .hover\:border-slate-300:hover { border-color: var(--md-primary) !important; }
 
@@ -639,21 +645,21 @@
 
     #search-input {
       border-radius: 9999px !important;
-      background-color: var(--md-surface-container-high) !important;
-      border-color: transparent !important;
+      background-color: var(--md-surface-container-lowest) !important;
+      border-color: var(--md-outline-variant) !important;
       color: var(--md-on-surface) !important;
       box-shadow: none !important;
     }
     #search-input:focus {
-      background-color: var(--md-surface-container-highest) !important;
+      background-color: var(--md-surface-container-lowest) !important;
       border-color: var(--md-primary) !important;
     }
     #search-input::placeholder { color: var(--md-on-surface-variant) !important; opacity: 0.75; }
 
     select {
       border-radius: 9999px !important;
-      background-color: var(--md-surface-container-high) !important;
-      border-color: transparent !important;
+      background-color: var(--md-surface-container-lowest) !important;
+      border-color: var(--md-outline-variant) !important;
       color: var(--md-on-surface) !important;
       box-shadow: none !important;
     }
@@ -715,6 +721,9 @@
     }
     .option-card:hover:not(.is-selected) {
       border-color: var(--md-primary) !important;
+      background-color: rgba(0, 87, 206, 0.04) !important;
+    }
+    html.dark .option-card:hover:not(.is-selected) {
       background-color: var(--md-surface-container) !important;
     }
     .option-card.is-selected {
@@ -13104,7 +13113,7 @@
     function applyTheme() {
       document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#1b1b1f' : '#fdfbff');
+      if (metaTheme) metaTheme.setAttribute('content', state.darkMode ? '#1b1b1f' : '#ffffff');
     }
 
     function toggleDarkMode() {
@@ -13300,6 +13309,7 @@
     // 5. CORE EXAM ACTIONS
     // =========================================================================
     function openInstructions(testId) {
+      clearAutoAdvance();
       state.selectedTestId = testId;
       state.view = 'instructions';
       closeModal();
@@ -13315,6 +13325,8 @@
         openDiscardModal(testId);
         return;
       }
+      clearAutoAdvance();
+      stopTimer();
       let test = null;
       let questionOrder = null;
       let questionSpecs = null;
@@ -13819,7 +13831,7 @@
               >
                 <i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>
               </button>
-              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-full">
                 <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-emerald-600"></i>
                 <span class="hidden sm:inline">Progress saved locally</span>
                 <span class="sm:hidden">Saved</span>
@@ -13830,96 +13842,6 @@
       `;
     }
 
-    function renderScoreTrendChart(items) {
-      if (!items || items.length < 2) return '';
-      // Chronological order (oldest -> newest)
-      const ordered = items.slice().reverse();
-      const count = ordered.length;
-      const W = 680;
-      const H = 170;
-      const padL = 36;
-      const padR = 16;
-      const padT = 16;
-      const padB = 26;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const xFor = (i) => padL + (count === 1 ? plotW / 2 : (i / (count - 1)) * plotW);
-      const yFor = (pct) => padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
-
-      const pts = ordered.map((item, i) => ({
-        x: xFor(i),
-        y: yFor(item.percentage),
-        item
-      }));
-
-      const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const areaPath = `M ${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ` +
-        pts.map(p => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
-        ` L ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
-
-      const firstPct = ordered[0].percentage;
-      const latestPct = ordered[ordered.length - 1].percentage;
-      const delta = Math.round((latestPct - firstPct) * 10) / 10;
-      const avgPct = Math.round((ordered.reduce((s, x) => s + x.percentage, 0) / count) * 10) / 10;
-      const gridColor = state.darkMode ? '#44464f' : '#c5c6d0';
-      const axisText = state.darkMode ? '#c5c6d0' : '#44464f';
-      const strokeColor = state.darkMode ? '#adc6ff' : '#0057ce';
-      const dotStroke = state.darkMode ? '#1f1f24' : '#f4f4fa';
-      const showAllDots = count <= 40;
-
-      const dotsHtml = pts.map((p, idx) => {
-        if (!showAllDots && idx !== 0 && idx !== count - 1 && idx % Math.ceil(count / 25) !== 0) return '';
-        const dateStr = new Date(p.item.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        const fill = p.item.percentage >= 70 ? '#10b981' : p.item.percentage >= 40 ? '#f59e0b' : '#f43f5e';
-        const tip = `${escapeHtml(p.item.testTitle)} — ${p.item.percentage}% (${dateStr})`;
-        return `<g class="trend-dot" data-action="open-result" data-result-id="${p.item.id}" role="button" aria-label="${tip}"><title>${tip}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="transparent"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${count > 25 ? 3.5 : 4.5}" fill="${fill}" stroke="${dotStroke}" stroke-width="1.75"/></g>`;
-      }).join('');
-
-      const deltaBadge = delta > 0
-        ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">+${delta}% vs first</span>`
-        : delta < 0
-          ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">${delta}% vs first</span>`
-          : `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0% vs first</span>`;
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 mb-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <div class="text-sm font-bold text-slate-900">Score Trend (${count} attempts)</div>
-              <div class="text-xs text-slate-500">Click any point to inspect that report</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 tabular-nums">
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Avg: ${avgPct}%</span>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Latest: ${latestPct}%</span>
-              ${deltaBadge}
-            </div>
-          </div>
-          <div class="w-full overflow-x-auto">
-            <svg viewBox="0 0 ${W} ${H}" class="w-full" style="min-width: 300px; max-height: 185px;" role="img" aria-label="Score trend across ${count} tests">
-              <defs>
-                <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.01"/>
-                </linearGradient>
-              </defs>
-              ${[0, 50, 100].map(val => {
-                const y = yFor(val);
-                return `
-                  <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${gridColor}" stroke-dasharray="${val === 0 ? '' : '3 3'}" stroke-width="1"/>
-                  <text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="${axisText}" style="font-size:10px;font-weight:600;">${val}%</text>
-                `;
-              }).join('')}
-              <path d="${areaPath}" fill="url(#trendGrad)"/>
-              <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${linePoints}"/>
-              ${dotsHtml}
-              <text x="${padL}" y="${H - 6}" text-anchor="start" fill="${axisText}" style="font-size:10px;font-weight:500;">Attempt #1</text>
-              <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="${axisText}" style="font-size:10px;font-weight:500;">Latest (#${count})</text>
-            </svg>
-          </div>
-        </div>
-      `;
-    }
 
     function renderDashboard() {
       const categories = ['All', ...new Set(MOCK_TESTS.map(t => t.category))];
@@ -14130,7 +14052,7 @@
 
             ${MOCK_TESTS.length === 0 ? `
               <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto mb-3">
                   <i data-lucide="folder-plus" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-bold text-slate-900">No subjects or mock tests yet</h3>
@@ -14138,7 +14060,7 @@
               </div>
             ` : filteredTests.length === 0 ? `
               <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto mb-3">
                   <i data-lucide="search-x" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-bold text-slate-900">No matching tests found</h3>
@@ -14204,7 +14126,7 @@
             `}
           </section>
 
-          <!-- Full History & Score Trend -->
+          <!-- Full History -->
           ${(() => {
             if (!state.history.length) return '';
             const histCats = ['All', ...new Set(state.history.map(h => h.category))];
@@ -14219,7 +14141,7 @@
               <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <h2 class="text-lg font-bold text-slate-900">Test History</h2>
-                  <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full tabular-nums">${filteredHist.length} ${filteredHist.length === 1 ? 'attempt' : 'attempts'}</span>
+                  <span class="text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full tabular-nums">${filteredHist.length} ${filteredHist.length === 1 ? 'attempt' : 'attempts'}</span>
                   ${bestScore !== null ? `<span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full tabular-nums">Best: ${bestScore}%</span>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -14245,7 +14167,6 @@
                 </div>
               </div>
 
-              ${renderScoreTrendChart(filteredHist)}
 
               <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
@@ -14434,7 +14355,7 @@
               <span class="text-slate-600 font-medium truncate">Not Answered</span>
             </div>
             <div class="flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
-              <span class="w-5 h-5 rounded bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">${counts.notVisited}</span>
+              <span class="w-5 h-5 rounded bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold flex items-center justify-center tabular-nums shrink-0">${counts.notVisited}</span>
               <span class="text-slate-600 font-medium truncate">Not Visited</span>
             </div>
             <div class="flex items-center gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
@@ -14553,7 +14474,7 @@
             </div>
           </div>
           <!-- Subtle progress bar -->
-          <div class="h-1 w-full bg-slate-100">
+          <div class="h-1 w-full progress-track">
             <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${Math.round((answeredTotal / test.questions.length) * 100)}%"></div>
           </div>
         </header>
@@ -14568,7 +14489,7 @@
                   <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums">
                     Question ${idx + 1} of ${test.questions.length}
                   </span>
-                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
                     ${escapeHtml(q.topic)}
                   </span>
                   ${isMarked ? `
@@ -14580,7 +14501,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 text-xs font-semibold tabular-nums">
                   <span class="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">+${test.marksCorrect}</span>
-                  <span class="${test.marksIncorrect < 0 ? 'text-rose-600 bg-rose-50' : 'text-slate-500 bg-slate-100'} px-2 py-0.5 rounded">${test.marksIncorrect === 0 ? '0' : test.marksIncorrect}</span>
+                  <span class="${test.marksIncorrect < 0 ? 'text-rose-600 bg-rose-50' : 'text-slate-500 bg-slate-100 border border-slate-200'} px-2 py-0.5 rounded">${test.marksIncorrect === 0 ? '0' : test.marksIncorrect}</span>
                 </div>
               </div>
 
@@ -14787,11 +14708,11 @@
 
             <!-- Metrics Row -->
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-6 border-t border-slate-100">
-              <div class="rounded-xl bg-slate-50 p-3.5">
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
                 <div class="text-xs text-slate-500 font-medium">Accuracy</div>
                 <div class="text-xl font-bold text-slate-900 tabular-nums mt-0.5">${result.accuracy}%</div>
               </div>
-              <div class="rounded-xl bg-slate-50 p-3.5">
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
                 <div class="text-xs text-slate-500 font-medium">Time Taken</div>
                 <div class="text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5">${formatTime(result.timeTakenSeconds)}</div>
               </div>
@@ -14803,7 +14724,7 @@
                 <div class="text-xs text-rose-700 font-medium">Incorrect</div>
                 <div class="text-xl font-bold text-rose-700 tabular-nums mt-0.5">${result.incorrectCount}</div>
               </div>
-              <div class="rounded-xl bg-slate-100/80 p-3.5 col-span-2 sm:col-span-1">
+              <div class="rounded-xl bg-slate-100/80 border border-slate-200/80 p-3.5 col-span-2 sm:col-span-1">
                 <div class="text-xs text-slate-600 font-medium">Unattempted</div>
                 <div class="text-xl font-bold text-slate-700 tabular-nums mt-0.5">${result.unattemptedCount}</div>
               </div>
@@ -14821,16 +14742,9 @@
             </div>
           </section>
 
-          <!-- Visual Breakdown Charts -->
-          <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
-              <h2 class="text-base font-bold text-slate-900 mb-4">Answer Distribution</h2>
-              <div class="relative h-64">
-                <canvas id="results-donut-chart"></canvas>
-              </div>
-            </div>
-
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <!-- Topic Breakdown -->
+          <section class="grid grid-cols-1 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
               <h2 class="text-base font-bold text-slate-900 mb-4">Performance by Topic</h2>
               <div class="space-y-4">
                 ${topicEntries.map(([topic, stat]) => {
@@ -14842,7 +14756,7 @@
                         <span class="font-semibold text-slate-800">${escapeHtml(topic)}</span>
                         <span class="text-xs font-semibold text-slate-500 tabular-nums">${stat.correct}/${stat.total} correct (${pct}%)</span>
                       </div>
-                      <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-2.5 w-full progress-track rounded-full overflow-hidden">
                         <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
                       </div>
                     </div>
@@ -14860,8 +14774,8 @@
                 <p class="text-xs text-slate-500 mt-0.5">Click any question to expand options and step-by-step explanations.</p>
               </div>
               <div class="flex items-center gap-2">
-                <button data-action="expand-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Expand All</button>
-                <button data-action="collapse-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Collapse All</button>
+                <button data-action="expand-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition">Expand All</button>
+                <button data-action="collapse-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition">Collapse All</button>
               </div>
             </div>
 
@@ -14916,7 +14830,7 @@
                         <span class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums ${
                           status === 'correct' ? 'bg-emerald-500 text-white' :
                           status === 'incorrect' ? 'bg-rose-500 text-white' :
-                          'bg-slate-200 text-slate-700'
+                          'bg-slate-200 border border-slate-300 text-slate-700'
                         }">${idx + 1}</span>
                         <div class="min-w-0">
                           <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -14952,7 +14866,7 @@
                                 <span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 ${
                                   isCorrect ? 'bg-emerald-600 text-white' :
                                   isUserPick ? 'bg-rose-600 text-white' :
-                                  'bg-slate-100 text-slate-600'
+                                  'bg-slate-100 border border-slate-200 text-slate-600'
                                 }">${String.fromCharCode(65 + optIdx)}</span>
                                 <span class="flex-1 min-w-[160px]">${escapeHtml(opt)}</span>
                                 ${icon}
@@ -14979,56 +14893,6 @@
       `;
     }
 
-    function initResultsChart() {
-      if (state.view !== 'results') return;
-      const result = getResultById(state.lastResultId);
-      const canvas = document.getElementById('results-donut-chart');
-      if (!canvas || !result) return;
-
-      const total = Math.max(1, result.totalQuestions);
-      const segments = [
-        { label: 'Correct', value: result.correctCount, color: '#10b981' },
-        { label: 'Incorrect', value: result.incorrectCount, color: '#f43f5e' },
-        { label: 'Unattempted', value: result.unattemptedCount, color: state.darkMode ? '#475569' : '#cbd5e1' }
-      ];
-      const radius = 64;
-      const circ = 2 * Math.PI * radius;
-      let offset = 0;
-
-      const arcs = segments.map(seg => {
-        if (seg.value <= 0) return '';
-        const frac = seg.value / total;
-        const dash = frac * circ;
-        const gap = Math.max(0, circ - dash);
-        const strokeDashoffset = -offset;
-        offset += dash;
-        const pct = Math.round(frac * 100);
-        return `<circle cx="88" cy="88" r="${radius}" fill="none" stroke="${seg.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${strokeDashoffset.toFixed(2)}" transform="rotate(-90 88 88)"><title>${seg.label}: ${seg.value} (${pct}%)</title></circle>`;
-      }).join('');
-
-      const trackColor = state.darkMode ? '#2b2c34' : '#e8e9f2';
-      const labelColor = state.darkMode ? '#e4e2e6' : '#1b1b1f';
-      const subColor = state.darkMode ? '#c5c6d0' : '#44464f';
-
-      canvas.parentElement.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center">
-          <div class="relative w-44 h-44 mx-auto">
-            <svg viewBox="0 0 176 176" class="w-44 h-44" role="img" aria-label="Answer distribution: ${result.correctCount} correct, ${result.incorrectCount} incorrect, ${result.unattemptedCount} unattempted">
-              <circle cx="88" cy="88" r="${radius}" fill="none" stroke="${trackColor}" stroke-width="22"></circle>
-              ${arcs}
-              <text x="88" y="84" text-anchor="middle" fill="${labelColor}" style="font-size:24px;font-weight:800;">${result.percentage}%</text>
-              <text x="88" y="104" text-anchor="middle" fill="${subColor}" style="font-size:11px;font-weight:600;">${result.correctCount}/${result.totalQuestions} correct</text>
-            </svg>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mt-4 text-xs font-semibold">
-            ${segments.map(seg => {
-              const pct = Math.round((seg.value / total) * 100);
-              return `<span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${seg.color}"></span>${seg.label}: ${seg.value} (${pct}%)</span>`;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
 
     // =========================================================================
     // 8. MASTER RENDER & EVENT DELEGATION
@@ -15049,7 +14913,6 @@
       else app.innerHTML = renderDashboard();
 
       renderIcons();
-      initResultsChart();
 
       if (activeId === 'search-input') {
         const input = document.getElementById('search-input');
@@ -15083,7 +14946,7 @@
         case 'open-instructions': openInstructions(btn.dataset.testId); break;
         case 'start-exam': startNewExam(btn.dataset.testId); break;
         case 'resume-exam': resumeExam(); break;
-        case 'submit-expired': submitExam(true); break;
+        case 'submit-expired': submitExam(false); break;
         case 'pause-exam': pauseExam(); break;
         case 'save-exit-exam': saveAndExitExam(); break;
         case 'toggle-auto-advance': toggleAutoAdvance(); break;
@@ -15202,6 +15065,7 @@
         if (drawerOpen) { closeDrawer(); return; }
       }
       if (modalOpen || state.view !== 'exam' || !state.activeAttempt || state.activeAttempt.isPaused) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
       const key = e.key.toLowerCase();
